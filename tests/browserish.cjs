@@ -1,0 +1,21 @@
+// 진짜 브라우저 대신 jsdom과 캔버스 라이브러리로 페이지 전체를 켭니다. 3D 대신 찍어 둔 그림 쪽 길을 탑니다. 시계는 시험이 돌립니다.
+const fs = require('fs'), path = require('path'), { JSDOM, VirtualConsole } = require('jsdom'), { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas'), { Worker: NW } = require('worker_threads'), R = path.join(__dirname, '..') + '/';
+module.exports = function open(o) {
+  o = Object.assign({ width: 900 }, o); const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/Not impl|Could not load/.test(e.message)) errors.push(e.message + (e.detail && e.detail.stack || '')); }); vc.on('error', (...a) => errors.push(a.map(x => x && x.stack || x).join(' ')));
+  const html = fs.readFileSync(R + 'index.html', 'utf8').replace(/<link[^>]+>/g, ''), srcs = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(s => !/^girl\//.test(s));
+  const dom = new JSDOM(html.replace(/<script src="[^"]+"><\/script>/g, ''), { url: 'https://example.test/', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc }), w = dom.window, P = w.HTMLCanvasElement.prototype, real = c => c.__c || (c.__c = createCanvas(+c.getAttribute('width') || 300, +c.getAttribute('height') || 150));
+  for (const k of ['width', 'height']) Object.defineProperty(P, k, { get() { return real(this)[k]; }, set(v) { real(this)[k] = v || 1; } });
+  P.getContext = function (kind) { if (/webgl/.test(kind)) return null; if (!this.__g) { const g = this.__g = real(this).getContext('2d'), di = g.drawImage.bind(g); g.drawImage = (im, ...a) => di(im.__c || im.__i || im, ...a); } return this.__g; }; P.toDataURL = function () { return 'data:'; };
+  w.Image = class { set src(u) { loadImage(R + u).then(i => { this.__i = i; this.width = i.width; this.height = i.height; this.onload && this.onload(); }, e => this.onerror && this.onerror(e)); } };
+  Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { get() { return o.width; } }); P.getBoundingClientRect = function () { return this.id === 'board' ? { left: 0, top: 0, width: o.width, height: o.width * 16 / 26 } : { left: 0, top: 0, width: 420, height: 554 }; };
+  w.HTMLDialogElement && (w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }); w.WebAssembly = WebAssembly; for (const k of ['Float32Array', 'Uint8Array', 'Uint16Array', 'Uint32Array', 'Int32Array', 'ArrayBuffer', 'Float64Array', 'Int16Array']) w[k] = globalThis[k]; w.scrollTo = () => {}; if (o.store) w.localStorage.setItem('mugwasil.v1', o.store);
+  const workers = [], blobs = {}; let id = 0, now = 0, q = []; w.requestAnimationFrame = f => { q.push(f); return q.length; }; Object.defineProperty(w.performance, 'now', { value: () => now });
+  w.Blob = class { constructor(p) { this.t = p.join(''); } }; w.URL.createObjectURL = b => { const u = 'blob:' + ++id; blobs[u] = b.t; return u; };
+  w.Worker = class { constructor(u) { this.n = new NW("const {parentPort:p}=require('worker_threads');globalThis.self=globalThis;globalThis.postMessage=(m,t)=>p.postMessage(m,t);p.on('message',d=>globalThis.onmessage({data:d}));\n" + blobs[u], { eval: true }); workers.push(this.n); this.n.on('message', d => this.onmessage && this.onmessage({ data: d })); this.n.on('error', e => errors.push('worker ' + e.stack)); } postMessage(m) { this.n.postMessage(m); } terminate() { this.n.terminate(); } };
+  for (const s of srcs) { try { w.eval(fs.readFileSync(R + s, 'utf8') + '\n//# sourceURL=' + s); } catch (e) { errors.push(s + ' ' + e.stack); } }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // 방송 시계로 ms만큼. until이 참이 되면 멈춤
+  const run = async (ms, until) => { for (let t = 0; t < ms; t += 40) { now += 40; const f = q; q = []; for (const k of f) k(now); if (until && until()) return true; if (t % 200 === 0) await wait(0); if (q.length === 0) await wait(1); } return false; };
+  return { w, errors, run, wait, app: w.TD.app, $: i => w.document.getElementById(i), get now() { return now; }, png(f, c) { fs.writeFileSync(f, c.__c.toBuffer('image/png')); }, btn(t) { const b = [...w.document.querySelectorAll('button')].find(b => b.textContent.includes(t)); if (!b) throw Error('no button ' + t); b.click(); return b; }, close() { workers.forEach(n => n.terminate()); w.close(); } };
+};
+module.exports.GlobalFonts = GlobalFonts;

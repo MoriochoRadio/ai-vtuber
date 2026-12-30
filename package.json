@@ -1,0 +1,11 @@
+{
+  "name": "ai-vtuber",
+  "private": true,
+  "description": "AI 버튜버 백대영이 던전 게임을 배우며 방송하는 정적 웹 페이지",
+  "scripts": {
+    "build": "sh tools/build-web.sh",
+    "test": "node --test tests/play.test.cjs",
+    "test:page": "node --test tests/page.test.cjs"
+  },
+  "devDependencies": { "jsdom": "^31.3.0", "@napi-rs/canvas": "^1.2.1" }
+}
