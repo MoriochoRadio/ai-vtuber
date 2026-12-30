@@ -4,7 +4,7 @@ TD_PART(function (root) {
   const PRIO = { clear: 10, die: 10, 'after.clear': 9, 'end.win': 9, 'end.lose': 9, open: 9, goal0: 9, verdict: 8, trap: 8, bonk: 8, prank: 7, tip: 7, laugh: 7, told: 7, hello: 7, huh: 7, broke: 7, gift: 7, cheer: 7, tipEnd: 6.5, tipGive: 6.5, chase: 6.4, goal: 6.3, near: 6.2, start: 6, study: 6, starve: 5, escape: 5, record: 4.6, pass: 4.5, dread: 4.4, hope: 4.3, dark: 4.2, hungry: 4.1, door: 3.5, spot: 3, take: 3, eat: 3, drink: 3, toss: 3, pin: 3, oil: 2.5, wander: 2.4, idle: 1 };
   const GLAD = ['smug', 'smile', 'joy'];
   // 말 한마디의 길이(ms). 글자 수에 맞춰 입이 움직이는 시간과 같음
-  TD.beatMs = t => { let n = 0; for (const c of t) n += /[가-힣]/.test(c) ? 92 : /[…,]/.test(c) ? 170 : /[.!?~—]/.test(c) ? 120 : 40; return Math.max(300, n); };
+  TD.beatMs = t => { let n = 0; for (const c of t) n += /[가-힣]/.test(c) ? 115 : /[…,]/.test(c) ? 200 : /[.!?~—]/.test(c) ? 150 : 45; return Math.max(520, n); };
   TD.freshViewer = () => ({ nick: '익명', laughs: 0, cheers: 0, pranks: 0, lies: 0, hits: 0, tips: 0, wins: 0, visits: 0, deaths: 0, prac: 0, gifts: 0, trust: null });
 
   class Show {
@@ -35,7 +35,7 @@ TD_PART(function (root) {
     beats(text) { const out = []; let face = this.face; for (const part of text.split('//')) for (const m of part.trim().matchAll(/(?:\[(\w+)\])?([^[]*)/g)) { if (!m[0]) continue; if (m[1]) face = m[1]; const t = m[2].trim(); if (t) out.push({ face, text: t, ms: TD.beatMs(t) }); } return out; }
     say(key, ev, o) {
       const base = key.split('.')[0], pr = (o && o.prio) || PRIO[key] || PRIO[base] || 3; if (this.cur && !(pr > this.cur.pr || (pr >= 8 && pr >= this.cur.pr))) { if (pr >= 4.1 && !(this.wait && this.wait.pr > pr)) this.wait = { key, ev, o, pr, till: this.now + (pr >= 6 ? 2600 : 1300) }; return false; }
-      const l = this.pick(key, ev); if (!l) return false; if (this.cur && this.o.cut) this.o.cut(this.cur); const b = this.beats(l.text); let t = this.now + ((o && o.after) || 0); for (const x of b) { x.t0 = t; x.t1 = t + x.ms; t = x.t1 + (/…$/.test(x.text) ? 420 : 260); }
+      const l = this.pick(key, ev); if (!l) return false; if (this.cur && this.o.cut) this.o.cut(this.cur); const b = this.beats(l.text); let t = this.now + ((o && o.after) || 0); for (const x of b) { x.t0 = t; x.t1 = t + x.ms; t = x.t1 + (/…$/.test(x.text) ? 480 : 340); }
       this.cur = { key, id: l.id, pr, beats: b, i: -1, end: t, cut: !!this.cur }; this.wait = null; this.quiet = t; if (GLAD.includes(b[b.length - 1].face) && ['idle', 'hope', 'pass', 'record', 'escape', 'spot', 'door', 'start', 'pin'].includes(base)) this.boast = t; this.log.push({ at: this.now, key, text: l.text, id: l.id }); return true;
     }
     flash(face, ms) { this.reflex = { face, till: this.now + ms }; }
