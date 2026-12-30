@@ -52,7 +52,7 @@
       // 어깨에서 흘러내린 바람막이
       const js = { shade: [.80, .78, .86], line: '#4a4658', side: DS, edge: .08, rim: .25 }; G = rig.geo(); CK.slungJacket(G, { y0: 1.090, y1: 1.238, ease: .026, flare: .010, col: (p, u, t) => t < .10 ? A.m : t > .90 ? A.ink2 : A.white, lining: A.md, gap: .62 }); P.wearGeo(G.build(), js);
       G = rig.geo(); const lr = curve([[0, .062], [.06, .066], [.3, .058], [.55, .055], [.8, .057], [.90, .050], [.93, .034], [1, .032]]), ld = curve([[0, .070], [.06, .076], [.3, .066], [.55, .064], [.8, .072], [.90, .058], [.93, .035], [1, .033]]); for (const s of sgn) CK.puffSleeve(G, s, { x0: .182, x1: .505, r: lr, drop: ld, wrinkle: .0028, nt: 60, col: t => t < .035 ? A.ink2 : t > .925 ? A.ink2 : t > .60 && t < .64 ? A.ink2 : t > .64 ? A.m : A.white, lining: A.md }); P.wearGeo(G.build(), Object.assign({ map: CK.tex(creases('rgba(140,126,140,.28)'), { wrapS: THREE.RepeatWrapping }) }, js));
-      G = rig.geo(); CK.armband(G, 1, { x0: .222, x1: .292, r: .0700, slope: -.001, col: '#d0b062' }); P.wearGeo(G.build(), { map: CK.tex(band(), { wrapS: THREE.RepeatWrapping }), shade: [.84, .72, .66], line: '#6a4a22', side: DS });
+      G = rig.geo(); CK.armband(G, 1, { x0: .204, x1: .266, r: .0715, slope: -.001, col: '#d0b062' }); P.wearGeo(G.build(), { map: CK.tex(band(), { wrapS: THREE.RepeatWrapping }), shade: [.84, .72, .66], line: '#6a4a22', side: DS });
       G = rig.geo(); stampPin(G, CK.onBody(-.046, 1.262, .006), [-.2, .25, 1], .0125, CK.bodyW(1.262)); P.wearGeo(G.build(), { shade: [.8, .66, .78], line: '#6b1a2a', side: DS });
       CK.handColor(P, P.skinB, 1, A.ink, true); CK.handColor(P, P.skinB, -1, A.ink, true); CK.addPuff(P);
     } };
