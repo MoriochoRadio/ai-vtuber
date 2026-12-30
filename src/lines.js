@@ -607,5 +607,12 @@ TD_PART(function (root) {
     - | [focus]안내 시작합니다. // [smug]이거 한번 해 보고 싶었어요.
     lied | [sus]함정 있는 거 아니죠? // …믿고 갑니다.
   `);
+  add('study', `
+    mindwin | [smug]상상 속에서는 벌써 {mw}번 깼어요. // [sulk]현실이 문제네요.
+    mindwin | [smile]머릿속에서 {mw}판 이겼어요! // [think]그 기분 그대로 가면 돼요.
+    mindwin n5 | [smug]머릿속 저는 {mw}승이에요. // [focus]이제 몸이 따라올 차례예요.
+    - | [cry]상상인데 왜 배고프죠.
+    - | [think]{it}판. // [blank]전부 제 머릿속에서 일어난 일이에요. 책임도 거기 있어요.
+  `);
   TD.LINES = T;
 });
