@@ -79,6 +79,12 @@ main { flex: 1; width: 100%; max-width: 1640px; margin: 0 auto; padding: 16px 20
 @keyframes slide { from { transform: translate(-50%, 30%) rotate(5deg); opacity: 0; } }
 @keyframes slam { from { transform: rotate(-4deg) scale(2.6); opacity: 0; } }
 
+/* 첫 성공: 접수증이 흩날리고 무과실 도장이 찍힘 */
+.party { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
+.party .stamp { left: 34%; top: 42%; right: auto; bottom: auto; width: 250px; height: 250px; margin: -125px 0 0 -125px; border-width: 12px; font-size: 62px; background: rgba(246, 245, 241, .9); mix-blend-mode: normal; animation-delay: 1.5s; animation-fill-mode: backwards; animation-duration: .24s; }
+.party i { position: absolute; top: -12%; width: 34px; height: 46px; background: var(--c); box-shadow: inset 0 -10px 0 rgba(38, 40, 64, .08); animation: fall var(--t) linear var(--d) both; } .party i::before { content: ''; position: absolute; left: 6px; right: 6px; top: 9px; height: 3px; background: rgba(38, 40, 64, .35); box-shadow: 0 7px 0 rgba(38, 40, 64, .22), 0 14px 0 rgba(38, 40, 64, .22); }
+@keyframes fall { from { transform: rotate(var(--r)); } 50% { transform: translate(26px, 60vh) rotateY(180deg) rotate(20deg); } to { transform: translate(-14px, 125vh) rotateY(360deg) rotate(var(--r)); } }
+
 /* 시청자 자리 */
 .desk { grid-column: 1; display: grid; grid-template-columns: auto auto 1fr; gap: 10px 26px; align-items: center; color: #eaf1ef; }
 .purse, .trust { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cfdedb; } .purse b, .trust b { font: 400 21px/1 var(--big); color: #fff; }
@@ -125,6 +131,7 @@ dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; wi
   .hud { padding: 5px 12px; gap: 11px; height: 38px; } .hud .bar dd { width: 40px; } .hud .bag { display: none; } .hud .hunch canvas { width: 78px; }
   .desk { grid-template-columns: 1fr; padding: 0 12px; gap: 9px; } .purse, .trust { justify-content: space-between; } .pranks, #react, .hint { grid-column: 1; } #react { justify-content: stretch; order: -2; } .pranks { order: -1; display: grid; grid-template-columns: 1fr 1fr; } #react button { flex: 1; } .pranks button { justify-content: space-between; } .hint { text-align: left; order: -3; }
   .chat { margin: 0 12px; height: 300px; max-height: none; flex: none; }
+  .party .stamp { left: 50%; top: 62%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-width: 9px; font-size: 42px; }
   .slip { padding: 13px 16px; top: 52%; width: 92%; } .slip dl { font-size: 13.5px; } .slip dt, .slip dd { padding: 4px 0; } .slip h2 { font-size: 18px; } .stamp { width: 86px; height: 86px; font-size: 18px; border-width: 4px; }
   body[data-state=title] .cam { inset: 44px 0 auto; height: 44dvh; } body[data-state=title] .wall { height: 60dvh; } body[data-state=title] .air { inset: 0 0 auto; height: 60dvh; } body[data-state=title] .wall .frame { inset: 50px 5% auto; height: 60%; } body[data-state=title] { background: var(--wall); }
   .title { padding: calc(36dvh - 10px) 14px 26px; display: block; } .title .sheet { width: auto; padding: 20px 20px 18px; box-shadow: 5px 6px 0 -1px var(--pink), 10px 12px 0 -2px var(--blue); } .title h1 { font-size: 44px; } .title .lead { font-size: 16px; margin: 9px 0 5px; }

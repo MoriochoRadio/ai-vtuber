@@ -1,7 +1,7 @@
 // 연출: 플레이에서 온 사건을 받아 언제 무슨 표정으로 무슨 말을 할지 정합니다. 무작위로 터지는 반응은 없고, 혼잣말만 조용할 때 나옵니다.
 TD_PART(function (root) {
   const TD = root.TD, EFF = ['fork', 'drain', 'fan', 'glove', 'taffy', 'clang', 'smell'], ITEM = ['주먹밥', '기름병', '식혜', '열쇠', '밀대'], IT = ['rice', 'oil', 'sikhye', 'key', 'pin'];
-  const PRIO = { clear: 10, die: 10, 'after.clear': 9, 'end.win': 9, 'end.lose': 9, open: 9, goal0: 9, verdict: 8, trap: 8, bonk: 8, prank: 7, tip: 7, laugh: 7, told: 7, hello: 7, huh: 7, broke: 7, gift: 7, cheer: 7, tipEnd: 6.5, chase: 6.4, goal: 6.3, near: 6.2, start: 6, study: 6, starve: 5, escape: 5, record: 4.6, pass: 4.5, dread: 4.4, hope: 4.3, dark: 4.2, hungry: 4.1, door: 3.5, spot: 3, take: 3, eat: 3, drink: 3, toss: 3, pin: 3, oil: 2.5, wander: 2.4, idle: 1 };
+  const PRIO = { clear: 10, die: 10, 'after.clear': 9, 'end.win': 9, 'end.lose': 9, open: 9, goal0: 9, verdict: 8, trap: 8, bonk: 8, prank: 7, tip: 7, laugh: 7, told: 7, hello: 7, huh: 7, broke: 7, gift: 7, cheer: 7, tipEnd: 6.5, tipGive: 6.5, chase: 6.4, goal: 6.3, near: 6.2, start: 6, study: 6, starve: 5, escape: 5, record: 4.6, pass: 4.5, dread: 4.4, hope: 4.3, dark: 4.2, hungry: 4.1, door: 3.5, spot: 3, take: 3, eat: 3, drink: 3, toss: 3, pin: 3, oil: 2.5, wander: 2.4, idle: 1 };
   const GLAD = ['smug', 'smile', 'joy'];
   // 말 한마디의 길이(ms). 글자 수에 맞춰 입이 움직이는 시간과 같음
   TD.beatMs = t => { let n = 0; for (const c of t) n += /[가-힣]/.test(c) ? 92 : /[…,]/.test(c) ? 170 : /[.!?~—]/.test(c) ? 120 : 40; return Math.max(300, n); };

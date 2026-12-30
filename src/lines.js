@@ -589,5 +589,23 @@ TD_PART(function (root) {
     dead | [cry]웃지 마요… // [sulk]진짜 아팠단 말이에요.
     dead | [sus]지금 웃음, 위자료에 넣을게요.
   `);
+  add('tipGive', `
+    - | [think]길이 여기뿐인데요. // [nervous]…밟아 볼게요. 살살.
+    - | [sus]{you}님이 막은 칸 말고는 길이 없어요. // [focus]가 봅니다.
+    lied | [sulk]돌아갈 데가 없잖아요. // [focus]그냥 밟을래요.
+    trusted | [nervous]{you}님, 미안해요. 여기밖에 없어요.
+  `);
+  add('tip.way.no', `
+    soon | [sulk]방금 하나 들어드렸잖아요. // 이번엔 제 차례예요.
+    soon | [smug]훈수는 한 번에 하나씩이요. 번호표 뽑으세요.
+    soon | [sus]{you}님이 하실 거면 패드 드릴까요? // [sulk]안 드려요.
+    - | [focus]잠깐만요, 이쪽에 뭐가 있는 것 같아서.
+    - | [sulk]거기 말고요. // 제 발이 이쪽이래요.
+  `);
+  add('tip.way.yes', `
+    - | [smile]아, 저쪽. // [focus]갈게요.
+    - | [focus]안내 시작합니다. // [smug]이거 한번 해 보고 싶었어요.
+    lied | [sus]함정 있는 거 아니죠? // …믿고 갑니다.
+  `);
   TD.LINES = T;
 });

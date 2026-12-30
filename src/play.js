@@ -24,7 +24,7 @@ TD_PART(function (root) {
     }
     begin(first) {
       if (!first) this.x.castBegin(); this.map.traps.length = this.baseT; this.map.items.length = this.baseI; this.gifted = {};
-      this.s = this.core.snap(0, this.map); this.v = this.x.castValue(); this.hist = [this.v]; this.nerves = 0.25; this.tip = null; this.last = {}; this.trail = [this.s.pos]; this.said = {}; this.yours = {}; this.probs = null; this.hope = this.v; this.went = 0; this.dark = 0; this.woke = 0; this.damage = 0; this.passed = {}; this.near = {};
+      this.s = this.core.snap(0, this.map); this.v = this.x.castValue(); this.hist = [this.v]; this.nerves = 0.25; this.tip = null; this.last = {}; this.trail = [this.s.pos]; this.said = {}; this.yours = {}; this.probs = null; this.hope = this.v; this.went = 0; this.dark = 0; this.woke = 0; this.lastWay = undefined; this.damage = 0; this.passed = {}; this.near = {};
     }
     name(i) { // 사건에 연루된 함정만 이름을 얻음
       if (this.names[i]) return this.names[i]; const e = this.map.traps[i].eff, k = this.nNames[e] = (this.nNames[e] || 0) + 1; return this.names[i] = SUR[(k * 1 - 1 + e * 3) % SUR.length] + GIVEN[e];
@@ -36,7 +36,9 @@ TD_PART(function (root) {
       const { core, x, map } = this, was = this.s, fo = core.fo, ev = [], put = (type, d) => ev.push(Object.assign({ type }, d));
       const bookWas = was.trap.map(t => t.book), nowWas = was.trap.map(t => t.now);
       for (let i = 0; i < 12; i++) fo[32 + i] = 0;
-      const tip = this.tip; if (tip && tip.on) { const d = tip.dir !== undefined ? tip.dir : x.castWay(tip.p); if (d >= 0 && d < 4) fo[32 + d] = 3; else tip.lost = 1; }
+      const tip = this.tip; if (tip && tip.on) { if (tip.to !== undefined && (was.pos === tip.p || tip.n % 4 === 3)) { const q = this.toward(tip.to); if (q >= 0) tip.p = q; } const d = tip.dir !== undefined ? tip.dir : x.castWay(tip.p); if (d >= 0 && d < 4) fo[32 + d] = 3; else tip.lost = 1; }
+      // 믿기로 한 제보: 그 칸으로 가는 발을 붙잡음. 길이 거기뿐이라 열 번 막히면 포기하고 밟아 봄
+      for (const r of this.rumors) if (r.on) { const d = DP.findIndex(k => was.pos + k === r.p); if (d < 0) continue; fo[32 + d] = -9; if (++r.hold > 10) { r.on = false; r.gave = 1; x.castRumor(r.p, 0); fo[32 + d] = 0; put('tipGive', {}); } }
       this.sharp = this.o.feel ? 1.25 - 0.6 * this.nerves : 1;
       const a = x.castThink(this.sharp); this.probs = core.probs(); this.plain = Array.from(fo.subarray(16, 28)); x.laneDo(0, a);
       const s = this.s = core.snap(0, map), v = this.v = s.over ? (s.over === 5 ? 2 : -0.4) : x.castValue(); this.hist.push(v); this.trail.push(s.pos);
@@ -67,8 +69,8 @@ TD_PART(function (root) {
         if (drop > 0.22 + this.vs * 0.8 && s.evT < 0 && !s.evM && this.once('dread', 22)) put('dread', { drop }); if (-drop > 0.22 + this.vs * 0.8 && this.once('hope', 26)) put('hope', { rise: -drop });
       }
       // 길 훈수의 끝
-      if (tip) { tip.n++; const hurt = this.damage > tip.dmg, there = tip.p !== undefined && s.pos === tip.p;
-        if (s.over || hurt || there || tip.n >= (tip.on ? 28 : 12) || tip.lost) { this.tip = null; const dv = v - tip.v; if (tip.on) { const good = !hurt && s.over !== 1 && s.over !== 2 && (there || dv > -0.05) && !tip.lost; if (!tip.lost) { this.trust.note('way', good); put('tipEnd', { kind: 'way', on: true, good, there, hurt }); } } else if (hurt || (s.over && s.over !== 5)) { this.trust.note('way', true, 0.5); put('tipEnd', { kind: 'way', on: false, good: true, hurt }); } } }
+      if (tip) { tip.n++; const hurt = this.damage > tip.dmg, there = tip.to !== undefined && s.pos === tip.to;
+        if (s.over || hurt || there || tip.n >= (tip.on ? 28 : 12) || tip.lost) { this.tip = null; const dv = v - tip.v; if (tip.on) { this.lastWay = s.t; const good = !hurt && s.over !== 1 && s.over !== 2 && (there || dv > -0.05) && !tip.lost; if (!tip.lost) { this.trust.note('way', good); put('tipEnd', { kind: 'way', on: true, good, there, hurt }); } } else if (hurt || (s.over && s.over !== 5)) { this.trust.note('way', true, 0.5); put('tipEnd', { kind: 'way', on: false, good: true, hurt }); } } }
       // 긴장: 앞날의 값(가치)이 평소보다 낮을수록, 체력과 배가 낮을수록 오름
       const want = clamp(0.35 - 0.2 * this.z() + (s.hp <= 45 ? 0.25 : 0) + (s.food < 25 ? 0.15 : 0) + (s.lamp ? 0 : 0.08) + (s.mons.some(m => m.st === 1) ? 0.2 : 0), 0, 1); this.nerves += (want - this.nerves) * 0.16;
       if (s.over) this.end(s, put, bookWas, nowWas);
@@ -93,9 +95,11 @@ TD_PART(function (root) {
     }
     tipTrap(p) {
       if (!this.map.ter[p] || p === this.s.pos || p === this.map.goal || this.rumors.some(a => a.p === p)) return null; const i = this.map.traps.findIndex(q => q.pos === p); if (i >= 0 && this.s.trap[i].book === 2) return { kind: 'trap', known: true };
-      const on = this.trust.draw('trap', this.r) > 0.5; this.rumors.push({ p, on }); if (on) this.x.castRumor(p, 1); return { kind: 'trap', on };
+      const on = this.trust.draw('trap', this.r) > 0.5; this.rumors.push({ p, on, hold: 0 }); if (on) this.x.castRumor(p, 1); return { kind: 'trap', on };
     }
-    tipWay(to) { const on = this.trust.draw('way', this.r) > 0.5, t = { kind: 'way', on, v: this.v, n: 0, dmg: this.damage }; if (typeof to === 'number') { t.p = to; if (this.x.castWay(to) < 0) return { kind: 'way', far: true }; } else t.dir = to.dir; this.tip = t; return t; }
+    // 가리킨 칸까지 아는 길이 없으면, 아는 칸 가운데 거기에 가장 가까운 데까지 감. 가는 동안 새로 보이면 다시 정함
+    toward(to) { if (this.x.castWay(to) >= 0) return to; const D = TD.distances({ goal: to, ter: this.map.ter }), s = this.s, seen = new Set([s.pos]), q = [s.pos]; let best = -1, bd = D[s.pos] < 0 ? 1e9 : D[s.pos]; for (let h = 0; h < q.length; h++) for (const k of DP) { const n = q[h] + k; if (seen.has(n) || !this.map.ter[n] || !(s.cell[n] >> 3 & 1 || s.cell[n] >> 4 & 1 || s.cell[n] >> 2 & 1)) continue; seen.add(n); q.push(n); if (D[n] >= 0 && D[n] < bd && this.x.castWay(n) >= 0) { bd = D[n]; best = n; } } return best; }
+    tipWay(to) { const s = this.s, soon = this.lastWay !== undefined && s.t - this.lastWay < 30, on = this.trust.draw('way', this.r) > 0.5 && !(soon && this.r() < 0.6), t = { kind: 'way', on, soon: soon && !on, v: this.v, n: 0, dmg: this.damage }; if (typeof to === 'number') { t.to = to; t.p = this.toward(to); if (t.p < 0) return { kind: 'way', far: true }; } else t.dir = to.dir; this.tip = t; return t; }
     ahead() { // 지금 향하는 쪽으로 두세 칸 앞, 빈 바닥
       const s = this.s, m = this.map, free = p => m.ter[p] === 1 && p !== m.goal && p !== m.start && p !== s.pos && !m.traps.some(q => q.pos === p) && !m.items.some((a, i) => a.pos === p && !s.taken[i]);
       const seen = new Set([s.pos]), q = [[s.pos, 0]], out = []; const aim = this.core.aim(0), d0 = aim[0].dir >= 0 && aim[0].dir < 4 ? aim[0].dir : aim[1].dir; while (q.length) { const [p, d] = q.shift(); if (d >= 2 && free(p)) out.push(p); if (d < 4) for (let k = 0; k < 4; k++) { const n = p + DP[k]; if (d === 0 && d0 >= 0 && d0 < 4 && k !== d0) continue; if (m.ter[n] === 1 && !seen.has(n)) { seen.add(n); q.push([n, d + 1]); } } } return out.length ? out[Math.floor(this.r() * Math.min(3, out.length))] : -1;
