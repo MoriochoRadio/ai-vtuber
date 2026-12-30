@@ -37,7 +37,7 @@ main { flex: 1; width: 100%; max-width: 1640px; margin: 0 auto; padding: 16px 20
 .sub[data-face=scream], .sub[data-face=rage] { background: var(--stamp); }
 .sub[data-face=scream] span { font-size: 1.32em; }
 .sub[data-face=joy] { background: var(--mustard); color: var(--ink); } .sub[data-face=joy] span { font-size: 1.2em; }
-.sub[data-face=shock] span { font-size: 1.2em; }
+.sub[data-face=shock] span, .sub[data-face=ouch] span { font-size: 1.2em; }
 .sub[data-face=blank], .sub[data-face=nervous] { color: #b9bccd; } .sub[data-face=blank] span { font-size: .84em; }
 .sub[data-face=cry] { background: #40618a; } .sub[data-face=shy] { background: #8a5a68; } .sub[data-face=smug] { color: #efe0b2; }
 @keyframes pop { from { transform: scale(.9); opacity: .4; } }

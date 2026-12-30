@@ -92,18 +92,18 @@ TD_PART(function (root) {
     chased | [scream]오지 마세요! 상담 끝났어요!
   `);
   add('trap.fork', `
-    hid | [shock]악! // [rage]바닥에서 포크가 왜 나와요!
+    hid | [ouch]악! // [rage]바닥에서 포크가 왜 나와요!
     hid | [shock]아야! // 표지판 없었죠? 없었죠? [smug]무과실입니다.
     hid | [shock]으악! // [blank]…지금 찔린 거 맞죠. 확인만 할게요.
-    knew | [shock]아! // [blank]…거기 있는 거 알고 있었는데.
-    knew | [shock]윽. // [sulk]알아요. 알고 밟았어요. 바빴어요.
-    knew | [shock]아얏! // [shy]방금은 못 본 걸로 해 주세요.
+    knew | [ouch]아! // [blank]…거기 있는 거 알고 있었는데.
+    knew | [ouch]윽. // [sulk]알아요. 알고 밟았어요. 바빴어요.
+    knew | [ouch]아얏! // [shy]방금은 못 본 걸로 해 주세요.
     sus | [shock]아야! // [sulk]수상하다고는 생각했어요. 생각은 했다고요.
     again2 | [rage]{who} 씨! 또예요?
     again3 | [rage]{who} 씨 {k}번째예요! // 이 정도면 고의입니다!
     again3 | [blank]…{who} 씨. // 우리 이제 그만할 때도 됐잖아요.
-    mine | [shock]악! // [rage]이거 원래 없던 거잖아요! {you}님!!
-    told | [shock]아! // [shy]…{you}님이 말한 게 이거였구나.
+    mine | [ouch]악! // [rage]이거 원래 없던 거잖아요! {you}님!!
+    told | [ouch]아! // [shy]…{you}님이 말한 게 이거였구나.
     lowhp | [scream]한 대만 더 맞으면 진짜 끝이에요!
   `);
   add('trap.drain', `
@@ -140,18 +140,18 @@ TD_PART(function (root) {
     - | [cry]고기 냄새만 나고 고기는 없어요. 이건 정신적 피해예요.
   `);
   add('bonk', `
-    - | [shock]말캉! // [rage]때리는데 왜 말캉해요!
-    - | [shock]악! 묵한테 맞았어요!
+    - | [ouch]말캉! // [rage]때리는데 왜 말캉해요!
+    - | [ouch]악! 묵한테 맞았어요!
     - | [rage]도토리묵이 사람을 쳐요! 이거 약관에 없어요!
     lowhp | [scream]묵이 씨 진정해요! 저 지금 {hp}이에요!
     wokeyou | [rage]{you}님이 깨웠잖아요! 왜 제가 맞아요!
   `);
   add('ow', `
-    - | [shock]악!
-    - | [shock]아야야!
-    - | [shock]또!
+    - | [ouch]악!
+    - | [ouch]아야야!
+    - | [ouch]또!
     - | [scream]으악!
-    - | [shock]윽.
+    - | [ouch]윽.
     - | [rage]잠깐만요!
     - | [scream]그만!
     - | [shock]아니!
@@ -492,9 +492,9 @@ TD_PART(function (root) {
     lasthunger | [smug]봤죠? 이번엔 먹었어요. // 저 배우는 사람이에요.
   `);
   add('bonk', `
-    - | [shock]어욱! // [sulk]부드러운데 아파요. 제일 기분 나쁜 종류예요.
+    - | [ouch]어욱! // [sulk]부드러운데 아파요. 제일 기분 나쁜 종류예요.
     - | [rage]지금 박았죠?! 박은 쪽이 과실이에요!
-    - | [shock]악! // [cry]얼굴에 묵 묻었어요.
+    - | [ouch]악! // [cry]얼굴에 묵 묻었어요.
     - | [scream]묵이 씨, 거리 유지요! 거리!!
     - | [rage]블랙박스 있으신 분!
     again2 | [sulk]또 때렸어요. // [rage]또!!

@@ -5,7 +5,7 @@
   const TD = root.TD, PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   // 표정 -> 말할 때 자세, 한 번 하는 몸짓, 만화 기호
   const FACE = {
-    smile: { pose: 'pad' }, smug: { pose: 'hips', mark: 'spark' }, focus: { pose: 'pad' }, think: { pose: 'think' }, nervous: { pose: 'pad', mark: 'sweat' }, shock: { act: 'jolt', mark: 'bang' }, scream: { act: 'panicky', mark: 'gloom' }, rage: { pose: 'fists', act: 'pound', mark: 'vein' }, sulk: { pose: 'cross', mark: 'puff' }, sus: { pose: 'cross', mark: 'dots' }, cry: { pose: 'fists', mark: 'tears' }, joy: { pose: 'fists', act: 'cheer', mark: 'burst' }, shy: { pose: 'cheeks', mark: 'steam' }, blank: { pose: 'pad', mark: 'dots' }
+    smile: { pose: 'pad' }, smug: { pose: 'hips', mark: 'spark' }, focus: { pose: 'pad' }, think: { pose: 'think' }, nervous: { pose: 'pad', mark: 'sweat' }, shock: { act: 'jolt', mark: 'bang' }, ouch: { act: 'jolt', mark: 'bang' }, scream: { act: 'panicky', mark: 'gloom' }, rage: { pose: 'fists', act: 'pound', mark: 'vein' }, sulk: { pose: 'cross', mark: 'puff' }, sus: { pose: 'cross', mark: 'dots' }, cry: { pose: 'fists', mark: 'tears' }, joy: { pose: 'fists', act: 'cheer', mark: 'burst' }, shy: { pose: 'cheeks', mark: 'steam' }, blank: { pose: 'pad', mark: 'dots' }
   };
   const STILL = Object.keys(FACE);
   class Girl {
@@ -44,7 +44,7 @@
     speak(text) { this.phones = TD.phones(text); this.pt = 0; }
     hush() { this.phones = null; }
     jolt(k) { this.shake = Math.max(this.shake, k); }
-    mouth(dt) { const v = this.say = this.say || { A: 0, I: 0, U: 0, E: 0, O: 0, w: 0 }; let sh = null; if (this.phones) { this.pt += dt * 1000 * (this.rate || 1); for (const p of this.phones) if (this.pt >= p.t && this.pt < p.t + p.ms) sh = p; const e = this.phones[this.phones.length - 1]; if (!e || this.pt > e.t + e.ms + 60) this.phones = null; } const loud = { scream: 1.7, rage: 1.45, joy: 1.5, shock: 1.3, cry: 1.1, blank: .55, shy: .6 }[this.face] || .95, k = 1 - Math.exp(-dt * 34), to = { A: 0, I: 0, U: 0, E: 0, O: 0 }; if (sh) { const q = (this.pt - sh.t) / sh.ms, open = Math.sin(clamp(q * 1.1, 0, 1) * PI) * .8 + .2; to[{ a: 'A', o: 'O', u: 'U', i: 'I', e: 'E' }[sh.shape]] = loud * open; } for (const n in to) v[n] += (to[n] - v[n]) * k; v.w += ((this.phones ? 1 : 0) - v.w) * (1 - Math.exp(-dt * 18)); return v; }
+    mouth(dt) { const v = this.say = this.say || { A: 0, I: 0, U: 0, E: 0, O: 0, w: 0 }; let sh = null; if (this.phones) { this.pt += dt * 1000 * (this.rate || 1); for (const p of this.phones) if (this.pt >= p.t && this.pt < p.t + p.ms) sh = p; const e = this.phones[this.phones.length - 1]; if (!e || this.pt > e.t + e.ms + 60) this.phones = null; } const loud = { ouch: 1.2, scream: 1.7, rage: 1.45, joy: 1.5, shock: 1.3, cry: 1.1, blank: .55, shy: .6 }[this.face] || .95, k = 1 - Math.exp(-dt * 34), to = { A: 0, I: 0, U: 0, E: 0, O: 0 }; if (sh) { const q = (this.pt - sh.t) / sh.ms, open = Math.sin(clamp(q * 1.1, 0, 1) * PI) * .8 + .2; to[{ a: 'A', o: 'O', u: 'U', i: 'I', e: 'E' }[sh.shape]] = loud * open; } for (const n in to) v[n] += (to[n] - v[n]) * k; v.w += ((this.phones ? 1 : 0) - v.w) * (1 - Math.exp(-dt * 18)); return v; }
     tick(dt, now) {
       if (!this.ready) return; dt = Math.min(dt, .05); this.t += dt; this.markT += dt; this.shake *= Math.exp(-dt * 7); this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-dt * 2.2)); const v = this.mouth(dt);
       if (this.still) return this.drawStill(v);

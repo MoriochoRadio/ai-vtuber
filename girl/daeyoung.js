@@ -6,7 +6,7 @@
   const D = Math.PI / 180, ringP = (az, y, r, zk) => [Math.sin(az * D) * r, y, -.012 + Math.cos(az * D) * r * (zk || 1.04)];
   Object.assign(CK.MOODS, {
     d_smile: { up: .85, browJoy: .5, blush: .3 }, d_smug: { blinkL: .32, blinkR: .32, browUp: .45, grin: .55, up: .9, gazeX: .15, blush: .2 }, d_focus: { browAngry: .45, eyeAngry: .25, up: .1, blinkL: .08, blinkR: .08 }, d_think: { browUp: .5, browSad: .25, U: .35, gazeX: -.6, gazeY: .55 },
-    d_nervous: { browSad: 1, wide: .25, wave: .8, I: .35, iris: .86, gazeX: .25, gloom: .15 }, d_shock: { wide: 1, browUp: 1, O: 1.3, iris: .74 }, d_scream: { wide: 1, browSad: 1, browUp: .6, A: 1.75, iris: .60, gloom: .6 }, d_rage: { eyeAngry: .9, browAngry: 1, A: 1.35, down: .3, blush: .45, hatch: .3, iris: .9 },
+    d_nervous: { browSad: 1, wide: .25, wave: .8, I: .35, iris: .86, gazeX: .25, gloom: .15 }, d_ouch: { cross: 1, browSad: .7, E: .9, blush: .5, hatch: .3 }, d_shock: { wide: 1, browUp: 1, O: 1.3, iris: .74 }, d_scream: { wide: 1, browSad: 1, browUp: .6, A: 1.75, iris: .60, gloom: .6 }, d_rage: { eyeAngry: .9, browAngry: 1, A: 1.35, down: .3, blush: .45, hatch: .3, iris: .9 },
     d_sulk: { eyeAngry: .25, browAngry: .6, browSad: .2, U: .55, down: .35, puff: 1, blush: .85, hatch: .5, gazeX: -.75 }, d_sus: { blinkL: .45, blinkR: .45, browAngry: .5, down: .45, gazeX: .75 }, d_cry: { eyeSad: 1, browSad: 1, wave: 1, A: .35, blush: .6 }, d_cryjoy: { joyL: 1, joyR: 1, browSad: .8, A: 1.4, blush: .8 },
     d_joy: { joyL: 1, joyR: 1, A: 1.6, up: .7, browJoy: 1, blush: .6 }, d_shy: { eyeSad: .25, browSad: .7, blush: 1, hatch: .9, wave: .35, gazeX: .7, gazeY: -.4 }, d_blank: { blinkL: .28, blinkR: .28, iris: .80, gloom: .45, down: .1 }, d_squeeze: { cross: 1, browSad: .6, A: .7, blush: .4 }
   });
