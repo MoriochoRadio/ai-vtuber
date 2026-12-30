@@ -3,7 +3,7 @@ TD_PART(function (root) {
   const TD = root.TD, EFF = ['fork', 'drain', 'fan', 'glove', 'taffy', 'clang', 'smell'], ITEM = ['주먹밥', '기름병', '식혜', '열쇠', '밀대'], IT = ['rice', 'oil', 'sikhye', 'key', 'pin'];
   const PRIO = { clear: 10, die: 10, 'after.clear': 9, 'end.win': 9, 'end.lose': 9, open: 9, goal0: 9, verdict: 8, trap: 8, stuck: 5.5, bonk: 8, prank: 7, tip: 7, laugh: 7, told: 7, hello: 7, huh: 7, broke: 7, gift: 7, cheer: 7, tipEnd: 6.5, tipGive: 6.5, chase: 6.4, goal: 6.3, near: 6.2, start: 6, study: 6, starve: 5, escape: 5, record: 4.6, pass: 4.5, dread: 4.4, hope: 4.3, dark: 4.2, hungry: 4.1, door: 3.5, spot: 3, take: 3, eat: 3, drink: 3, toss: 3, pin: 3, oil: 2.5, wander: 2.4, idle: 1 };
   // 방송 한 편에서 같은 일이 되풀이될수록 말로 꺼내는 일이 줄어듦. 얼굴은 늘 반응함
-  const FADE = { hungry: 0.45, starve: 0.55, pass: 0.35, wander: 0.4, dark: 0.5, 'trap.taffy': 0.4, 'trap.fan': 0.4, 'trap.clang': 0.25, chase: 0.1, hope: 0.2, dread: 0.2, take: 0.15 };
+  const FADE = { hungry: 0.45, starve: 0.55, pass: 0.35, wander: 0.4, dark: 0.5, 'trap.taffy': 0.4, 'trap.fan': 0.4, 'trap.clang': 0.25, chase: 0.1, hope: 0.3, dread: 0.4, take: 0.15 };
   const GLAD = ['smug', 'smile', 'joy'];
   // 말 한마디의 길이(ms). 글자 수에 맞춰 입이 움직이는 시간과 같음
   TD.beatMs = t => { let n = 0; for (const c of t) n += /[가-힣]/.test(c) ? 115 : /[…,]/.test(c) ? 200 : /[.!?~—]/.test(c) ? 150 : 45; return Math.max(520, n); };
@@ -21,9 +21,9 @@ TD_PART(function (root) {
       on('fresh', y.visits <= 1); on('back', y.visits > 1); on('veteran', y.wins > 0);
       if (ev) { const k = ev.type; on('knew', ev.knew); on('known', ev.known); on('sus', ev.sus); on('mine', ev.mine); on('told', ev.told); on('gift', ev.gift);
         const again = ev.again || ev.times || 0; on('again2', again === 2); on('again3', again >= 3); on('again5', again >= 5);
-        if (k === 'trap' || k === 'die') on('hid', !ev.known && !ev.knew && !ev.sus && !ev.mine); if (k === 'die') { if (ev.over === 1) { c.delete('hid'); on('hid', ev.me === 0 && !ev.mine); } on('close', ev.close); on('early', ev.t < 25); on('best', ev.best); on('jinx', this.now - this.boast < 6500); on('wokeyou', ev.over === 2 && p.woke); on('hp', ev.peakHp > 60); on('lost', ev.over === 3 && new Set(p.trail.slice(-60)).size < 16); }
+        if (k === 'trap' || k === 'die') on('hid', !ev.known && !ev.knew && !ev.sus && !ev.mine); if (k === 'die') { on('wasdark', !!p.s && !p.s.lamp); if (ev.over === 1) { c.delete('hid'); on('hid', ev.me === 0 && !ev.mine); } on('close', ev.close); on('early', ev.t < 25); on('best', ev.best); on('jinx', this.now - this.boast < 6500); on('wokeyou', ev.over === 2 && p.woke); on('hp', ev.peakHp > 60); on('lost', ev.over === 3 && new Set(p.trail.slice(-60)).size < 16); }
         if (k === 'bonk') { on('wokeyou', ev.woke); on('lowhp', ev.hp <= 45); } if (k === 'take') on(IT[ev.item], true); if (k === 'eat') on('hungry', ev.hungry); if (k === 'drink') on('low', ev.low); if (k === 'escape') { on('pinned', p.act === 8); on('fed', p.act === 5); }
-        if (k === 'chase') on('again2', (this.day.chases = (this.day.chases || 0) + 1) > 2); if (k === 'verdict') { on('me90', ev.me >= 90 && ev.me < 100); on('me80', ev.me === 80); on('me50', ev.me >= 40 && ev.me <= 70); on('me100', ev.me === 100); on('me0', ev.me === 0 && !ev.you); on('you', ev.you >= 50); }
+        if (k === 'chase') on('again2', (this.day.chases = (this.day.chases || 0) + 1) > 2); if (k === 'verdict') { on('me90', ev.me >= 90 && ev.me < 100); on('me80', ev.me === 80); on('me50', ev.me >= 40 && ev.me < 60); on('me70', ev.me >= 60 && ev.me <= 70); on('vfork', ev.over === 1); on('vjelly', ev.over === 2); on('vhunger', ev.over === 3); on('me100', ev.me === 100); on('me0', ev.me === 0 && !ev.you); on('you', ev.you >= 50); }
         if (k === 'pass') on('firstpass', ev.first); if (k === 'goal') on('first', ev.first); if (k === 'clear') { on('lowhp', ev.hp <= 40); on('first', ev.first); } if (k === 'start') { on('again2', ev.k === 2); on('again3', ev.k >= 3); } }
       on('deaths8', d.forks + d.jellies >= 6); if (ev && Array.isArray(ev.on)) for (const k of ev.on) c.add(k); return c;
     }

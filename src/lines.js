@@ -28,7 +28,7 @@ TD_PART(function (root) {
     n3 !n4 | [focus]세 번째 방문입니다. [smug]단골이라고 불러 주세요.
     - | [focus]{n}번째 현장 조사, 들어갑니다.
     - | [focus]자, 다시. // 이번 판은 느낌이 좋아요.
-    - | [focus]{n}번째. // 숫자에는 의미가 없어요. 진짜로요.
+    !n1 | [focus]{n}번째. // 숫자에는 의미가 없어요. 진짜로요.
     - | [think]잠깐, 순서를 정리하고요. // [focus]…네, 정리 안 됐지만 갑니다.
     again2 | [sus]{who} 씨부터 만나러 갑니다. // 드릴 말씀이 있어서요.
     again3 | [sus]{who} 씨, {k}건째예요. // [rage]오늘 합의 봅시다.
@@ -83,7 +83,7 @@ TD_PART(function (root) {
     - | [nervous]손에 땀 난 거 아니에요. 핸드크림이에요.
     - | [nervous]심장이 두 칸 앞에서 뛰는데요.
     - | [nervous]침착해, 대영아. 너는 전문가야. // 뭐 전문가냐면… 어쨌든 전문가야.
-    lowhp | [nervous]체력이 {hp}이에요. // 한 대 맞으면 접수번호 나와요.
+    lowhp | [nervous]체력 {hp} 남았어요. // 한 대 맞으면 접수번호 나와요.
     lowhp | [nervous]지금 재채기만 해도 죽어요, 저.
     nolamp | [nervous]안 보여요. // 안 보이는데 뭐가 숨 쉬어요.
     nolamp | [nervous]불 꺼진 사무실이 생각나네요. // [blank]복사기가 혼자 돌아갔었어요.
@@ -143,7 +143,7 @@ TD_PART(function (root) {
     - | [ouch]말캉! // [rage]때리는데 왜 말캉해요!
     - | [ouch]악! 묵한테 맞았어요!
     - | [rage]도토리묵이 사람을 쳐요! 이거 약관에 없어요!
-    lowhp | [scream]묵이 씨 진정해요! 저 지금 {hp}이에요!
+    lowhp | [scream]묵이 씨 진정해요! 저 체력 {hp} 남았어요!
     wokeyou | [rage]{you}님이 깨웠잖아요! 왜 제가 맞아요!
   `);
   add('ow', `
@@ -221,7 +221,7 @@ TD_PART(function (root) {
     first | [shock]잠깐만요. // [joy]저기 반짝이는 거, 저거 국자 맞죠?!
     - | [focus]국자 보입니다. // [nervous]침착하게. 뛰지 말고. 뛰지 말고.
     - | [smug]국자 씨, 저 왔어요.
-    lowhp | [nervous]국자가 보이는데 체력이 {hp}이에요. // 제발. 제발 제발.
+    lowhp | [nervous]국자가 보이는데 체력 {hp} 남았어요. // 제발. 제발 제발.
   `);
   add('near', `
     - | [nervous]다섯 칸. // 다섯 칸 남았어요. 숨 참으세요.
@@ -249,7 +249,7 @@ TD_PART(function (root) {
     - | [nervous]어, 느낌이 안 좋아요. // 방금 확 안 좋아졌어요.
     - | [nervous]잠깐. // 이 길 아닌 것 같은데.
     - | [nervous]촉이 왔어요. 십 년 차 촉이요. // 틀린 적이… 많긴 해요.
-    n1 | [nervous]뭔가 무서운데 뭐가 무서운지 모르겠어요. 처음이라.
+    n1 !veteran | [nervous]뭔가 무서운데 뭐가 무서운지 모르겠어요. 처음이라.
     chased | [scream]이거 막다른 길이면 저 울어요!
   `);
   add('hope', `
@@ -266,7 +266,7 @@ TD_PART(function (root) {
     knew | [blank]…… // [shy]…네. 있는 거 알았어요.
     knew | [blank]아는 포크에 죽었네요. // [sulk]면식범이에요, 이건.
     knew | [blank]… // [rage]피했잖아요! 저 피했잖아요! // [shy]…다시 보기 하지 마세요.
-    known !knew | [sulk]어두워서 못 봤어요. // 조명 관리 소홀. 접수합니다.
+    known !knew wasdark | [sulk]어두워서 못 봤어요. // 조명 관리 소홀. 접수합니다.
     sus | [blank]… // [sulk]수상하다고 말했어요, 저. 말하고 밟은 거예요.
     again2 | [rage]{who} 씨!! // 두 번째예요. 두 번째라고요.
     again3 | [blank]{who} 씨한테 {k}번 죽었어요. // [rage]이 정도면 스토킹 아닌가요?!
@@ -310,8 +310,8 @@ TD_PART(function (root) {
     me90 | [shy]…구십은 좀 많지 않아요?
     me90 | [sulk]심사관 바꿔 주세요.
     me50 | [sulk]반반이요? // 저 반도 인정 못 해요.
-    me50 | [sus]반은 묵이 씨고 반은 저라고요. // 묵은 의식이 없잖아요.
-    me80 | [sulk]굶은 게 제 탓이에요? // …밥 옆을 지나가긴 했네요.
+    me50 vjelly | [sus]반은 묵이 씨고 반은 저라고요. // 묵은 의식이 없잖아요.
+    me80 vhunger | [sulk]굶은 게 제 탓이에요? // …밥 옆을 지나가긴 했네요.
     me100 | [blank]백 대 영. // [cry]제 이름이 이렇게 쓰이네요.
     me0 | [smug]영 퍼센트! 무과실! // 도장 주세요, 도장!
     me0 | [joy]무과실 나왔다! // [smug]이름값 했네요.
@@ -330,7 +330,7 @@ TD_PART(function (root) {
     first | [blank]…… // [shock]어? // [joy]어어어어어!! 깼다!! 깼어요!!!
     first n8 | [blank]…… // [cry]깼어요… // [joy]{n}번 만에 깼다고요!!!
     first n1 | [blank]…? // [shock]네? 한 번에요? // [smug]…네. 계획대로예요.
-    first lowhp | [scream]{hp} 남기고!! // [joy]체력 {hp} 남기고 깼어요!!!
+    first lowhp | [scream]체력 {hp} 남기고!! // [joy]깼어요!! 살아서 깼어요!!!
     - | [joy]또 깼다! // [smug]한 번은 운이고 두 번은 실력이에요.
   `);
   add('after.clear', `
@@ -436,7 +436,7 @@ TD_PART(function (root) {
     - | [shy]…저도 좀 웃겼어요. // [focus]쉿.
   `);
   add('told', `
-    - | [sulk]네, 네. {you}님 말이 맞았어요. // 됐죠?
+    helped !never | [sulk]네, 네. {you}님 말이 맞았어요. // 됐죠?
     never | [sus]{you}님 아무 말도 안 하셨는데요?
     lied | [rage]맞은 것보다 틀린 게 많거든요?!
   `);
@@ -509,7 +509,7 @@ TD_PART(function (root) {
     - | [focus]뛰지 말고 걸어서. // [scream]뛰어!
     again2 | [cry]묵이 씨, 우리 아까 얘기 끝났잖아요!
     again2 | [scream]왜 저만 쫓아와요!
-    lowhp | [scream]지금은 안 돼요! {hp} 남았어요!
+    lowhp | [scream]지금은 안 돼요! 체력 {hp} 남았어요!
     n5 | [sus]이제 발소리만 들어도 알아요. // [scream]왔다!!
   `);
   add('escape', `
@@ -540,11 +540,11 @@ TD_PART(function (root) {
     - | [cry]제 점심이었는데! // [focus]목숨값이에요.
   `);
   add('verdict', `
-    me80 | [rage]굶긴 건 던전인데 왜 제가 팔십이에요!
-    me80 | [sulk]도시락 안 싸 온 죄래요.
-    me80 | [blank]팔십. // [sulk]학교 때 받고 싶었던 점수네요.
-    me80 | [sus]심사관님 점심 드셨죠. // 먹은 사람은 몰라요, 이거.
-    me50 | [rage]맞은 사람이 반을 물어요?!
+    me80 vhunger | [rage]굶긴 건 던전인데 왜 제가 팔십이에요!
+    me80 vhunger | [sulk]도시락 안 싸 온 죄래요.
+    me80 vhunger | [blank]팔십. // [sulk]학교 때 받고 싶었던 점수네요.
+    me80 vhunger | [sus]심사관님 점심 드셨죠. // 먹은 사람은 몰라요, 이거.
+    me50 vjelly | [rage]맞은 사람이 반을 물어요?!
     me50 | [sulk]오십. // 반만 억울하면 되나요, 그럼.
     me90 | [shock]구십?! // [sulk]남은 십은 누구 건데요. 그것도 주지 그래요.
     me90 | [shy]알고 밟은 건 맞는데요. // [sulk]바빴다고요.
@@ -578,9 +578,9 @@ TD_PART(function (root) {
   `);
   add('told', `
     helped | [shy]…두 번이나 맞히셨으니까 이번은 인정할게요.
-    - | [rage]지금 그 말 하려고 기다렸죠!
+    !never | [rage]지금 그 말 하려고 기다렸죠!
     - | [sulk]'거봐'는 과실 비율에 안 들어가요.
-    - | [blank]들었어요. 못 들은 걸로 할게요.
+    !never | [blank]들었어요. 못 들은 걸로 할게요.
   `);
   add('laugh', `
     - | [sulk]웃음소리 여기까지 들려요.
@@ -646,7 +646,7 @@ TD_PART(function (root) {
     knew | [ouch]아야. // [blank]눈은 봤는데 발이 못 봤어요.
     again3 | [ouch]악! // [sulk]{who} 씨는 저만 기다리나 봐요.
     again5 | [blank]{k}번째 {who} 씨. // [cry]이제 안부 인사 같아요.
-    lowhp | [ouch]아! // [nervous]{hp} 남았어요. 이제 진짜 조심할게요.
+    lowhp | [ouch]아! // [nervous]체력 {hp} 남았어요. 이제 진짜 조심할게요.
   `);
   add('pass', `
     - | [smug]{who} 씨 안녕하세요. // 저는 오늘 바빠서 이만.
@@ -679,7 +679,7 @@ TD_PART(function (root) {
     lastfork | [focus]바닥만 볼게요. // [smug]풍경은 다음에 봐요.
     lastfork | [sus]아까 그 포크 자리, 똑똑히 기억해요.
     lastclose | [focus]국자 손잡이까지 봤잖아요. // 이번엔 잡아요.
-    - | [smile]자, {n}번째 접수. // [focus]들어갑니다.
+    !n1 | [smile]자, {n}번째 접수. // [focus]들어갑니다.
     - | [focus]심호흡. // [smile]하나, 둘. 가요.
     n5 | [smug]이쯤 되면 던전이 저한테 익숙해질 때도 됐어요.
     n8 | [focus]{n}번째. // [smile]안 질려요? 저는 안 질려요.
@@ -700,7 +700,7 @@ TD_PART(function (root) {
     - | [sus]조용한데 등이 서늘해요. // [nervous]이런 거 잘 맞는데.
     - | [nervous]지금 되돌아가면 늦었을까요.
     hungry | [nervous]배고픈데 길도 이상해요. // 하나만 해요, 하나만.
-    lowhp | [nervous]{hp} 가지고 여긴 좀 아닌 것 같아요.
+    lowhp | [nervous]체력 {hp} 가지고 여긴 좀 아닌 것 같아요.
   `);
   add('clear', `
     - | [blank]…… // [shock]손에 뭐가 있어요. // [joy]국자다!! 국자예요!!!
@@ -732,6 +732,42 @@ TD_PART(function (root) {
     - | [sulk]오늘은 던전이 이긴 걸로 해 줄게요. // [smug]한 번만이에요.
     - | [smile]머릿속 연습은 남으니까요. // [focus]다음 방송의 저는 더 세요.
     lastclose | [cry]코앞이었는데… // [focus]내일 다시 와요. 꼭 와요.
+  `);
+  add('verdict', `
+    me70 | [sulk]전에 당한 데라고 칠십이래요. // 기억력도 과실이에요?
+    me70 | [shy]아는 함정이긴 했어요. // [sulk]아는 거랑 피하는 건 다르거든요.
+    me70 | [rage]칠십이요?! // [sulk]초범 때는 무과실이었잖아요.
+    me70 | [smug]아직 삼십은 제 편이에요.
+    me50 vhunger | [sulk]불도 꺼졌는데 반이나 제 탓이에요?
+    me50 vhunger | [shy]반은 인정할게요. 밥은… 제가 못 찾은 거니까.
+    me50 vjelly | [sulk]묵이 씨는 왜 조사 안 받아요?
+    me50 vjelly | [rage]들이받은 쪽이 누군데요!
+  `);
+  add('told', `
+    never | [think]뭐가 거봐예요? // [smug]아직 아무 말 안 하셨잖아요.
+    never | [sus]예언도 안 하고 거봐부터 하는 분은 처음이에요.
+  `);
+  add('die.fork', `
+    known !knew | [blank]… // [shy]수첩에 있는 자리인데. 수첩을 넘기다가 그만.
+    known !knew | [cry]어디서 본 자리다 했어요. // [sulk]그 생각을 한 발 늦게 했네요.
+    known !knew | [rage]분명히 외웠는데! // [shy]…옆 칸을 외웠나 봐요.
+    known !knew wasdark | [cry]불만 켜져 있었어도! // [sulk]이건 조명 팀 과실이에요.
+    knew | [blank]… // [shy]알면서도 가는 길이 있어요. // [sulk]그게 여긴 아니었네요.
+    knew | [cry]딱 한 칸이었는데. // [sulk]한 칸만 옆으로 갔으면 됐는데.
+    knew | [blank]지름길 비용이 비싸네요. // [cry]목숨값이래요.
+    - | [blank]…… // [sulk]잠깐만요. 누워 있을게요.
+    - | [blank]포크 하나에 넘어갔어요. // [cry]저 이렇게 얇은 사람이에요?
+  `);
+  add('die.hunger', `
+    - | [blank]… // [sulk]배에서 난 소리가 마지막 말이에요.
+    - | [cry]발은 멀쩡한데 배가 졌어요.
+    hurt | [cry]다친 데보다 배고픈 게 더 아팠어요.
+    again3 | [blank]또 밥이에요. // [focus]포크도 묵도 아니고 밥이요.
+  `);
+  add('die.jelly', `
+    - | [blank]… // [sulk]말랑한 거에 맞았는데 왜 이렇게 아파요.
+    again2 | [cry]묵이 씨 또요. // [rage]저 묵 끊을 거예요! 진짜로!
+    - | [cry]뒤에서 오는 건 반칙이잖아요… // [sulk]앞에서 왔나? 아무튼요.
   `);
   TD.LINES = T;
 });
