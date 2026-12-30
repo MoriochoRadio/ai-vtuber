@@ -36,7 +36,7 @@
     fit() { const b = this.m.getBoundingClientRect(), w = Math.max(80, b.width || this.m.width), h = Math.max(80, b.height || this.m.height), d = Math.min(this.cap || 2, root.devicePixelRatio || 1); this.w = w; this.h = h; this.d = d; this.m.width = Math.round(w * d); this.m.height = Math.round(h * d); if (this.r) { this.r.setPixelRatio(1); this.r.setSize(Math.round(w * d), Math.round(h * d), false); this.cam.aspect = w / h; const CK = root.CK; CK.light.res.value.set(w * d, h * d); CK.light.px.value = 1.25 * d * clamp(h / 520, .7, 1.3); } else if (this.still) { this.c.width = this.m.width; this.c.height = this.m.height; } }
     // 표정 바꾸기. how: 'say' 말할 때(몸짓까지), 그 밖은 얼굴만
     set(face, how) {
-      if (!FACE[face]) face = 'smile'; const F = FACE[face], same = face === this.face && how !== 'say'; this.face = face; if (same) return; if (this.mo) { this.mo.mood = 'd_' + face; if (how === 'say') { if (F.act && Math.random() < .85) this.mo.play(F.act); this.mo.pose = this.playing && F.pose !== 'cheeks' ? 'pad' : F.pose || 'pad'; } else if (how === 'calm') this.mo.pose = 'pad'; }
+      if (!FACE[face]) face = 'smile'; if (how === 'calm' && this.mo && this.playing) this.mo.pose = 'pad'; const F = FACE[face], same = face === this.face && how !== 'say'; this.face = face; if (same) return; if (this.mo) { this.mo.mood = 'd_' + face; if (how === 'say') { if (F.act && Math.random() < .85) this.mo.play(F.act); this.mo.pose = this.playing && F.pose !== 'cheeks' ? 'pad' : F.pose || 'pad'; } else if (how === 'calm') this.mo.pose = 'pad'; }
       if (F.mark && how) { this.mark = F.mark; this.markT = 0; this.markLife = F.mark === 'gloom' || F.mark === 'tears' ? 2.2 : 1.5; }
     }
     act(name) { if (this.mo && root.CK.ACTS[name]) this.mo.play(name); }
