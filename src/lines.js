@@ -11,7 +11,7 @@ TD_PART(function (root) {
     fresh | [smile]어서 오세요, 백대영입니다. // 오늘 처음 켜 본 게임이에요. [smug]처음이라는 건, 질 이유가 없다는 뜻이죠.
     back | [smile]어, {you}님 또 오셨네요. // [sus]지난번 기록, 제가 다 보관하고 있습니다.
     back lied | [sus]{you}님 오셨어요? // 허위 제보 {lies}건, 아직 종결 안 됐습니다.
-    back pranker | [sus]{you}님. // 지난번 함정 {pranks}개 놓으신 분 맞죠? [smile]앉으세요, 앉아.
+    back pranker | [sus]{you}님. // 지난번까지 장난 {pranks}번 치신 분 맞죠? [smile]앉으세요, 앉아.
     back trusted | [smile]{you}님 오셨다! // 제보 맞히시는 분이에요. 다들 인사하세요.
     back cheerer | [smile]{you}님! 지난번 응원 {cheers}번, 전부 기록해 뒀어요.
   `);
@@ -71,7 +71,7 @@ TD_PART(function (root) {
     n5 | [smile]여기 벽 무늬, 제가 이름도 지어 줬어요.
     n3 | [smug]길이 보여요. 어제까지는 벽만 보였는데. // 아, 어제가 아니라 아까네요.
     laughs3 | [sus]{you}님 오늘 {laughs}번 웃으셨어요. // 세고 있습니다.
-    pranker | [sus]{you}님, 오늘 놓은 함정 {pranks}개. // 합산해서 청구할게요.
+    pranks2 | [sus]{you}님, 오늘 장난 {pranks}번. // 합산해서 청구할게요.
     cheers3 | [smile]{you}님 응원 {cheers}번이요. // [shy]…다 듣고 있어요. 안 듣는 척하는 거예요.
     trusted | [smile]{you}님 말은 좀 믿어 보려고요. 적중률이 나쁘지 않아요.
     doubted | [sus]{you}님 말은 반대로 하면 맞더라고요.
@@ -311,7 +311,7 @@ TD_PART(function (root) {
     me90 | [sulk]심사관 바꿔 주세요.
     me50 | [sulk]반반이요? // 저 반도 인정 못 해요.
     me50 vjelly | [sus]반은 묵이 씨고 반은 저라고요. // 묵은 의식이 없잖아요.
-    me80 vhunger | [sulk]굶은 게 제 탓이에요? // …밥 옆을 지나가긴 했네요.
+    vhunger leftrice | [sulk]굶은 게 제 탓이에요? // …밥 옆을 지나가긴 했네요.
     me100 | [blank]백 대 영. // [cry]제 이름이 이렇게 쓰이네요.
     me0 | [smug]영 퍼센트! 무과실! // 도장 주세요, 도장!
     me0 | [joy]무과실 나왔다! // [smug]이름값 했네요.
@@ -331,15 +331,15 @@ TD_PART(function (root) {
     first n8 | [blank]…… // [cry]깼어요… // [joy]{n}번 만에 깼다고요!!!
     first n1 | [blank]…? // [shock]네? 한 번에요? // [smug]…네. 계획대로예요.
     first lowhp | [scream]체력 {hp} 남기고!! // [joy]깼어요!! 살아서 깼어요!!!
-    - | [joy]또 깼다! // [smug]한 번은 운이고 두 번은 실력이에요.
+    redo | [joy]또 깼다! // [smug]한 번은 운이고 두 번은 실력이에요.
   `);
   add('after.clear', `
     - | [smile]보세요, 이 국자. // [shy]…왜 눈물이 나지. 국자인데.
     - | [smug]최종 판정, 무과실. // [smile]도장은 제가 찍을게요. 쾅.
-    pranker | [smug]{you}님이 함정을 {pranks}개나 놔도 깼어요. // [smile]…재밌었어요, 솔직히.
+    pranks2 | [smug]{you}님이 장난을 {pranks}번이나 쳐도 깼어요. // [smile]…재밌었어요, 솔직히.
     helped | [smile]{you}님 제보 {hits}번 맞았어요. // [shy]공동 명의로 해 드릴게요. 국자.
     cheers3 | [smile]{you}님 응원 {cheers}번. // [shy]손이 덜 떨렸어요. 진짜로요.
-    deaths8 | [cry]포크한테 {forks}번, 묵이 씨한테 {jellies}번… // [joy]다 이겼어요!
+    deaths8 jellied | [cry]포크한테 {forks}번, 묵이 씨한테 {jellies}번… // [joy]다 이겼어요!
   `);
   add('end.win', `
     - | [smile]오늘 방송은 여기까지예요. // 사고 경위서는 아래에 붙여 둘게요.
@@ -347,7 +347,7 @@ TD_PART(function (root) {
   `);
   add('end.lose', `
     - | [blank]{n}번 했네요. // [sulk]오늘은 미결로 넘길게요. 미결이지 패배가 아니에요.
-    - | [cry]국자는 다음에. // [smile]그래도 처음보다 {pct}퍼센트까지 갔어요. 봤죠?
+    - | [cry]국자는 다음에. // [smile]그래도 {pct}퍼센트까지는 갔어요. 봤죠?
   `);
 
   // --- 시청자에게 ---
@@ -361,12 +361,12 @@ TD_PART(function (root) {
   add('tip.trap.no', `
     - | [sus]함정이요? 증거 있어요?
     - | [sulk]멀쩡해 보이는데요. // 저 바닥 볼 줄 알아요.
-    doubted | [sus]{you}님 적중률이 {rate}퍼센트예요. // 안 믿어요.
+    doubted | [sus]{you}님 신뢰도가 {rate}퍼센트예요. // 안 믿어요.
     lied | [sus]허위 제보 전력이 있으시잖아요.
     trusted | [think]음… {you}님 말이긴 한데. // [smug]이번엔 제 감을 믿을게요.
   `);
   add('tip.trap.known', `- | [smug]알아요, 알아. 거긴 이미 명함 교환했어요.
-    - | [blank]거기서 죽은 게 전데요.`);
+    - | [smile]거긴 저도 봐 둔 데예요. // [smug]우리 눈이 같네요.`);
   add('tip.way.yes', `
     - | [think]그쪽이요? // [focus]가 볼게요.
     - | [focus]좋아요, 방향 바꿀게요.
@@ -382,7 +382,7 @@ TD_PART(function (root) {
   add('tip.way.far', `- | [think]거긴 아직 안 가 봐서 길을 몰라요.`);
   add('tipEnd.trap.good.on', `
     - | [shock]진짜였네? // [smile]{you}님, 고마워요. 기록해 둘게요.
-    - | [smile]{you}님 제보 사실 확인. // 적중률 {rate}퍼센트예요.
+    - | [smile]{you}님 제보 사실 확인. // 이제 신뢰도 {rate}퍼센트예요.
   `);
   add('tipEnd.trap.good.off', `
     - | [shy]…{you}님이 말한 데네요. // 들을걸.
@@ -413,7 +413,7 @@ TD_PART(function (root) {
     - | [shock]정전? // [rage]아니네. {you}님이네!
   `);
   add('prank.wake', `
-    - | [shock]왜 다 깼어요? // [scream]{you}님 뭐 했어요!!
+    - | [shock]묵이 씨 왜 깼어요? // [scream]{you}님 뭐 했어요!!
   `);
   add('prank.nowake', `- | [sus]{you}님, 지금 깨울 묵이가 없어요. // 의도는 기록했습니다.`);
   add('gift', `
@@ -440,7 +440,7 @@ TD_PART(function (root) {
     never | [sus]{you}님 아무 말도 안 하셨는데요?
     lied | [rage]맞은 것보다 틀린 게 많거든요?!
   `);
-  add('hello', `- | [smile]{you}님, 어서 오세요. // 지금 {n}번째 사고 처리 중이에요.`);
+  add('hello', `- | [smile]{you}님, 어서 오세요. // 지금 {n}번째 판이에요.`);
   add('huh', `- | [think]네? 채팅이 빨라서 못 읽었어요. // 왼쪽, 오른쪽, 함정, 화이팅 정도만 알아들어요.
     - | [shy]글씨가 작아서… // 짧게 써 주시면 읽어요.`);
   add('broke', `- | [smug]포인트가 모자라요, {you}님. // 저는 안전하네요.`);
@@ -452,7 +452,7 @@ TD_PART(function (root) {
     - | [focus]배고픔은 과실에 안 들어가요. // [nervous]안 들어가죠?
     - | [cry]벽돌이 인절미로 보여요.
     nofood | [nervous]가방 열어 봤는데요. // [blank]닫았어요.
-    nofood | [cry]아까 지나친 주먹밥 생각나요. // 잘 지내겠죠.
+    nofood leftrice | [cry]아까 지나친 주먹밥 생각나요. // 잘 지내겠죠.
     nofood n3 | [sulk]장 보는 것도 실력이라던데. // 저는 장을 안 봤네요.
     n3 | [nervous]밥때예요. 밥때 놓치면 큰일 나요. 아까 봤잖아요.
     lasthunger | [nervous]또 이 시간이네요. // [focus]이번엔 진짜 밥부터.
@@ -560,7 +560,7 @@ TD_PART(function (root) {
   add('goal', `
     - | [nervous]저기 있다. 저기 있어요. // [focus]아는 척하지 마세요. 도망가요.
     lastclose | [focus]또 보네요, 국자 씨. // [smug]오늘은 같이 가요.
-    n5 | [cry]드디어 또 보인다. // [focus]이번엔 놓치면 안 돼요.
+    n5 !first | [cry]드디어 또 보인다. // [focus]이번엔 놓치면 안 돼요.
   `);
   add('trap.fan', `
     - | [shock]앗, 등불! // [sulk]방금 켰는데.
@@ -689,7 +689,7 @@ TD_PART(function (root) {
     - | [think]'{map}'이라. // [smug]이름부터 사고 날 것 같네요. 안 나요, 저는.
     - | [smile]'{map}' 갑니다. // [think]조작법은… 해 보면 알겠죠.
     back | [smug]오늘은 '{map}'이에요. // [smile]지난번보다 잘할 거예요. 머리에 남아 있거든요.
-    veteran | [smile]국자 {wins}개째 모았고요. // [focus]다음은 '{map}'에 있대요.
+    veteran | [smile]국자 {wins}개 모았고요. // [focus]다음은 '{map}'에 있대요.
   `);
   add('hope', `
     - | [smile]어, 길이 풀리는 느낌. // [focus]계속 갈게요.
@@ -717,8 +717,8 @@ TD_PART(function (root) {
     - | [smug]오늘 사고 원인은 전부 던전이고요. // [smile]해결은 제가 했습니다.
     - | [shy]목이 다 쉬었어요. // [smile]그래도 이런 날 때문에 하는 거죠, 게임.
     n5 | [smile]{n}번 만이에요. // [shy]포기 안 하길 잘했다.
-    pranker | [sus]{you}님, 방해했는데도 깼죠. // [smug]사과는 채팅으로 받을게요.
-    never | [smile]{you}님, 조용히 봐 주셔서 고마워요. // [shy]조용해서 더 떨렸어요.
+    pranked | [sus]{you}님, 방해했는데도 깼죠. // [smug]사과는 채팅으로 받을게요.
+    never !pranked !cheers3 !laughs3 | [smile]{you}님, 조용히 봐 주셔서 고마워요. // [shy]조용해서 더 떨렸어요.
     doubted | [smug]{you}님 말 안 듣길 잘했죠. // [smile]농담이에요. 반만.
   `);
   add('end.win', `
@@ -768,6 +768,22 @@ TD_PART(function (root) {
     - | [blank]… // [sulk]말랑한 거에 맞았는데 왜 이렇게 아파요.
     again2 | [cry]묵이 씨 또요. // [rage]저 묵 끊을 거예요! 진짜로!
     - | [cry]뒤에서 오는 건 반칙이잖아요… // [sulk]앞에서 왔나? 아무튼요.
+  `);
+  add('after.clear', `
+    deaths8 !jellied | [cry]포크한테만 {forks}번… // [joy]그래도 제가 이겼어요!
+  `);
+  add('verdict', `
+    melow | [smug]절반도 안 되네요. // 이 정도면 무과실이라고 부르죠, 우리.
+    melow | [smile]많이 깎였다! // [sulk]영까지 깎아 주시지.
+    melow | [think]조금은 제 탓이라는 거죠. // [sulk]조금만요. 아주 조금.
+  `);
+  add('trap.smell', `
+    - | [think]누가 고기 굽나? // [cry]안 굽네요. 냄새만 굽네요.
+    - | [sulk]배고픈 사람 앞에서 이러는 거 아니에요.
+    - | [shy]침 고였어요. // [focus]안 삼켰어요. 삼켰어요.
+    again2 | [sulk]{who} 씨, 냄새만 풍기지 말고 한 점 주세요.
+    again3 | [rage]{who} 씨 {k}번째예요! // [cry]고기는 언제 나와요!
+    known | [blank]알아요. 고기 없는 거. // [cry]알아도 배고파요.
   `);
   TD.LINES = T;
 });
