@@ -25,7 +25,7 @@ TD_PART(function (root) {
     n1 | [focus]들어갑니다. // 어… 방향키가 어디 있죠?
     n2 | [focus]두 번째. // [smug]첫 번째는 현장 답사였어요.
     n2 | [focus]다시 갑니다. // 아까 건 연습이에요. 연습은 접수 안 해요.
-    n3 | [focus]세 번째 방문입니다. [smug]단골이라고 불러 주세요.
+    n3 !n4 | [focus]세 번째 방문입니다. [smug]단골이라고 불러 주세요.
     - | [focus]{n}번째 현장 조사, 들어갑니다.
     - | [focus]자, 다시. // 이번 판은 느낌이 좋아요.
     - | [focus]{n}번째. // 숫자에는 의미가 없어요. 진짜로요.
@@ -54,12 +54,12 @@ TD_PART(function (root) {
     - | [focus]지금 배우는 중이에요. 배우는 중에는 과실이 없습니다.
   `);
   add('idle.calm', `
-    - | [smile]오늘 컨디션 좋은데요? 발이 가벼워요.
+    !hurt !hungry | [smile]오늘 컨디션 좋은데요? 발이 가벼워요.
     - | [think]십 년 일하면서 본 제일 황당한 사고가 뭐였냐면요, // 국자였어요. 국자.
-    - | [smug]보세요, 이 안정적인 걸음. 이게 무과실의 걸음입니다.
+    !hurt | [smug]보세요, 이 안정적인 걸음. 이게 무과실의 걸음입니다.
     - | [smile]야식은 떡볶이로 할까요, 순대로 할까요. // [focus]아, 집중. 집중.
     - | [think]회사 다닐 때는요, 밤 열한 시에 집에 가면 이른 퇴근이었어요. // [blank]지금 몇 시죠?
-    - | [smug]저 지금 되게 잘하고 있지 않아요? // 아무도 대답 안 해도 돼요.
+    !lowhp !hungry | [smug]저 지금 되게 잘하고 있지 않아요? // 아무도 대답 안 해도 돼요.
     - | [smile]이 도장이요? 제 거예요. 무과실만 찍습니다.
     - | [think]국자를 왜 던전에 두죠? // 부엌 관리 소홀이에요, 그건.
     - | [focus]왼쪽, 확인. 오른쪽, 확인. // [smug]이런 걸 주의 의무라고 합니다.
@@ -77,7 +77,7 @@ TD_PART(function (root) {
     doubted | [sus]{you}님 말은 반대로 하면 맞더라고요.
   `);
   add('idle.nerv', `
-    - | [nervous]괜찮아요. 괜찮아요. // 아직 아무 일도 안 났어요. 아직.
+    !hurt | [nervous]괜찮아요. 괜찮아요. // 아직 아무 일도 안 났어요. 아직.
     - | [nervous]지금 말 걸지 마세요. // …아니 걸어 주세요. 무서워요.
     - | [nervous]이런 데서 꼭 나와요. 이런 데서.
     - | [nervous]손에 땀 난 거 아니에요. 핸드크림이에요.
@@ -237,7 +237,7 @@ TD_PART(function (root) {
     - | [smug]{who} 씨, 오늘은 그냥 지나갈게요.
     - | [focus]{who} 씨 옆이에요. // [smug]…통과. 봤어요? 통과했어요.
     again2 | [sus]{who} 씨, 눈 마주치지 마세요. // [smug]안녕히 계세요.
-    again3 | [joy]{who} 씨 지나갔다! // [smug]{k}건 만에 처음으로 무사고예요.
+    again3 firstpass | [joy]{who} 씨 지나갔다! // [smug]{k}건 만에 처음으로 무사고예요.
   `);
   add('wander', `
     - | [think]여기 아까 온 데 같은데. // 아니, 확실히 아까 온 데예요.
@@ -254,7 +254,7 @@ TD_PART(function (root) {
   `);
   add('hope', `
     - | [smile]어? 이거 되는데요? // [focus]말 안 할게요. 말하면 안 돼.
-    - | [smug]지금 흐름 좋아요. // 과실 비율 영 퍼센트의 흐름이에요.
+    !hurt | [smug]지금 흐름 좋아요. // 과실 비율 영 퍼센트의 흐름이에요.
     - | [smile]느낌 왔어요. 이번엔 진짜 왔어요.
     lasttry | [focus]될 것 같아요. // [nervous]될 것 같다고 하면 안 되는데.
   `);
@@ -613,6 +613,125 @@ TD_PART(function (root) {
     mindwin n5 | [smug]머릿속 저는 {mw}승이에요. // [focus]이제 몸이 따라올 차례예요.
     - | [cry]상상인데 왜 배고프죠.
     - | [think]{it}판. // [blank]전부 제 머릿속에서 일어난 일이에요. 책임도 거기 있어요.
+  `);
+  // --- 엿에 붙어 있는 동안 ---
+  add('stuck', `
+    - | [sulk]또 붙었어요.
+    - | [nervous]당기면… 늘어나요. 늘어나기만 해요.
+    - | [blank]신발 두고 갈까요.
+    - | [rage]놔요! 놓으라고요!
+    - | [sulk]이거 명절에 먹던 거 맞아요?
+    - | [cry]한 발 떼면 다른 발이 붙어요.
+    - | [focus]영차. // [sulk]…영차가 안 되네요.
+    - | [blank]저는 이제 바닥의 일부예요.
+    - | [sus]{who} 씨, 이건 감금이에요.
+    hungry | [cry]배고픈데 발밑에 엿이 있어요. // [shy]…안 먹어요.
+    chased | [scream]지금은 아니잖아요! 지금은!
+  `);
+  add('trap.taffy', `
+    - | [shock]어어. // [sulk]바닥이 저를 좋아하네요.
+    - | [shock]쩍, 하는 소리 들었어요? // [blank]제 발이에요.
+    - | [sulk]엿이요? 던전에요? // [rage]합격 기원이에요, 뭐예요!
+    knew | [shy]알아요. 여기 엿 있는 거. // [sulk]발이 말을 안 들었어요.
+    known | [sulk]{who} 씨네 엿 맛집이네요. 또 왔어요.
+    again3 | [blank]{who} 씨. {k}번째예요. // [sulk]쿠폰 다 찍었어요.
+    again3 | [rage]{who} 씨는 장사 접으세요!
+  `);
+  add('trap.fork', `
+    hid | [ouch]앗 따가! // [sus]방금 바닥이 저 찔렀어요. 다들 봤죠.
+    hid | [ouch]꺅! // [rage]안내문 하나 없이!
+    known | [ouch]아야! // [sulk]수첩에 적어 놨는데. 수첩을 안 봤네요.
+    known | [ouch]으윽. // [shy]아는 얼굴이에요. 하필.
+    knew | [ouch]악! // [shy]지름길인 줄 알았어요.
+    knew | [ouch]아야. // [blank]눈은 봤는데 발이 못 봤어요.
+    again3 | [ouch]악! // [sulk]{who} 씨는 저만 기다리나 봐요.
+    again5 | [blank]{k}번째 {who} 씨. // [cry]이제 안부 인사 같아요.
+    lowhp | [ouch]아! // [nervous]{hp} 남았어요. 이제 진짜 조심할게요.
+  `);
+  add('pass', `
+    - | [smug]{who} 씨 안녕하세요. // 저는 오늘 바빠서 이만.
+    - | [focus]발끝으로. 발끝으로. // [smile]{who} 씨 통과.
+    - | [smug]같은 데서 또 당하면 전문가가 아니죠.
+    again2 | [smug]{who} 씨, 저 이제 거기 안 밟아요.
+    again3 firstpass | [smile]처음으로 {who} 씨를 그냥 지나갔어요. // [shy]뿌듯하다.
+    again3 | [focus]{who} 씨 구간. // [smug]눈 감고도 피해요.
+    lowhp | [nervous]{who} 씨, 지금은 안 돼요. // [smile]…지나갔다.
+  `);
+  add('wander', `
+    - | [think]왼쪽 벽을 짚고 가면 된다던데. // [blank]짚고 돌아왔네요.
+    - | [sulk]던전이 저를 놀리는 것 같아요.
+    - | [think]잠깐, 지도를 거꾸로 봤나. // [shy]지도가 없네요.
+    - | [blank]이 방 가구 배치까지 외웠어요.
+    - | [sus]길이 움직이는 거 아니에요? // [shy]제가 움직이는 거예요?
+    never | [think]누가 방향 좀 알려 주시면. // [smug]참고만 할게요. 참고만.
+  `);
+  add('dark', `
+    - | [shock]앗, 깜깜. // [focus]괜찮아요. 눈 감고도 갈 수 있어요. [nervous]눈 떴는데 똑같네요.
+    - | [nervous]기름 아낄걸. // 아까 왜 켜 놨지.
+    - | [nervous]손전등 앱 없어요? // [blank]아, 저 냄비 쓰고 있죠.
+  `);
+  add('start', `
+    lasthunger | [focus]오늘 목표, 국자 말고 주먹밥. // [smug]국자는 디저트예요.
+    lasthunger | [sus]이 던전 어딘가에 밥이 있어요. // [focus]냄새로 찾을게요.
+    lasthunger | [smile]밥 먹었어요? // [focus]저는 이제 먹으러 가요.
+    lasthunger | [think]길을 짧게 가든가, 밥을 줍든가. // [focus]둘 다 할게요.
+    lasthunger n5 | [sulk]배고픈 건 이제 그만할래요. // [focus]빨리 갈게요, 이번엔.
+    lastfork | [focus]바닥만 볼게요. // [smug]풍경은 다음에 봐요.
+    lastfork | [sus]아까 그 포크 자리, 똑똑히 기억해요.
+    lastclose | [focus]국자 손잡이까지 봤잖아요. // 이번엔 잡아요.
+    - | [smile]자, {n}번째 접수. // [focus]들어갑니다.
+    - | [focus]심호흡. // [smile]하나, 둘. 가요.
+    n5 | [smug]이쯤 되면 던전이 저한테 익숙해질 때도 됐어요.
+    n8 | [focus]{n}번째. // [smile]안 질려요? 저는 안 질려요.
+  `);
+  add('goal0', `
+    - | [smile]오늘 들어온 건, '{map}'. // [focus]국자 하나만 찾으면 퇴근이에요.
+    - | [think]'{map}'이라. // [smug]이름부터 사고 날 것 같네요. 안 나요, 저는.
+    - | [smile]'{map}' 갑니다. // [think]조작법은… 해 보면 알겠죠.
+    back | [smug]오늘은 '{map}'이에요. // [smile]지난번보다 잘할 거예요. 머리에 남아 있거든요.
+    veteran | [smile]국자 {wins}개째 모았고요. // [focus]다음은 '{map}'에 있대요.
+  `);
+  add('hope', `
+    - | [smile]어, 길이 풀리는 느낌. // [focus]계속 갈게요.
+    hurt | [focus]좀 다쳤는데 괜찮아요. // [smile]지금 자리가 좋아요.
+    lasttry | [smile]아까보다 멀리 왔죠, 우리? // [focus]쉿. 가요.
+  `);
+  add('dread', `
+    - | [sus]조용한데 등이 서늘해요. // [nervous]이런 거 잘 맞는데.
+    - | [nervous]지금 되돌아가면 늦었을까요.
+    hungry | [nervous]배고픈데 길도 이상해요. // 하나만 해요, 하나만.
+    lowhp | [nervous]{hp} 가지고 여긴 좀 아닌 것 같아요.
+  `);
+  add('clear', `
+    - | [blank]…… // [shock]손에 뭐가 있어요. // [joy]국자다!! 국자예요!!!
+    - | [scream]으아아아!! // [joy]잡았어요!! 제가 잡았어요!!
+    - | [shock]잠깐, 끝이에요? // [joy]끝났다!! 이겼다!!!
+    first | [blank]… // [joy]꺄아아아!! 봤어요?! 다들 봤어요?!
+    first n5 | [cry]드디어… // [joy]드디어!! {n}번 만에!!!
+    first lowhp | [scream]{hp}!! 체력 {hp}!! // [joy]살아서 국자 들었어요!!!
+    n1 | [shock]어? // [joy]한 번에!! // [smug]안 놀란 척할게요.
+  `);
+  add('after.clear', `
+    - | [joy]국자 들고 사진 한 장만요! // [shy]눈 감은 거 아니죠?
+    - | [smile]반짝반짝해요. // [think]그런데 이걸로 뭘 푸죠?
+    - | [smug]오늘 사고 원인은 전부 던전이고요. // [smile]해결은 제가 했습니다.
+    - | [shy]목이 다 쉬었어요. // [smile]그래도 이런 날 때문에 하는 거죠, 게임.
+    n5 | [smile]{n}번 만이에요. // [shy]포기 안 하길 잘했다.
+    pranker | [sus]{you}님, 방해했는데도 깼죠. // [smug]사과는 채팅으로 받을게요.
+    never | [smile]{you}님, 조용히 봐 주셔서 고마워요. // [shy]조용해서 더 떨렸어요.
+    doubted | [smug]{you}님 말 안 듣길 잘했죠. // [smile]농담이에요. 반만.
+  `);
+  add('end.win', `
+    - | [smile]다들 조심히 들어가세요. // [smug]바닥 보고요.
+    - | [smile]여기까지 할게요. // [shy]…오늘 재밌었어요.
+    - | [smug]무과실 방송, 오늘도 무과실로 마칩니다.
+    - | [smile]경위서 쓰고 잘게요. // [think]사망 횟수는… 작게 쓸게요.
+    n8 | [blank]다리에 힘이 없어요. // [smile]좋은 쪽으로요. 안녕히 주무세요.
+  `);
+  add('end.lose', `
+    - | [sulk]오늘은 던전이 이긴 걸로 해 줄게요. // [smug]한 번만이에요.
+    - | [smile]머릿속 연습은 남으니까요. // [focus]다음 방송의 저는 더 세요.
+    lastclose | [cry]코앞이었는데… // [focus]내일 다시 와요. 꼭 와요.
   `);
   TD.LINES = T;
 });

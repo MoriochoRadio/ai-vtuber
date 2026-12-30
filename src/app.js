@@ -16,9 +16,11 @@
 
   // --- 사건(던전) 찾기. day는 날짜에서 씨앗을 얻어 만드는 던전이라, 같은 날이면 누구에게나 같음 ---
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  // 만든 던전 가운데 첫 공평한 것: 답이 너무 길지 않고, 밥이 답의 두 배 넘게 있는 것
+  function fairDay(n) { let m; for (let k = 0; k < 80; k++) { m = core.make(n * 64 + k, 0.12); const sol = (core.check(1) || []).length, eat = m.food + 70 * m.items.filter(a => a.type === 0).length; if (sol >= 26 && sol <= 42 && m.food >= sol * 2 && eat >= sol * 3.2 && m.traps.length >= 5 && m.traps.length <= 10 && m.mons.length <= 1) break; } return m; }
   function caseOf(id) {
     if (id[0] !== 'd' || id === 'dark' || id === 'doors') { const def = TD.MAPS.find(m => m.id === id), map = TD.parse(def); map.name = def.name; map.tip = def.tip; return map; }
-    const n = +id.slice(1), r = TD.rng(n), A = ['눅눅한', '삐걱대는', '수상한', '반쯤 잠긴', '기름진', '쌀쌀한', '출출한', '끈적한', '소문난', '주인 없는'], B = ['찬장', '지하 창고', '뒷부엌', '장독대', '반찬방', '식기 통로', '누룽지 골목', '굴뚝 밑', '식혜 우물', '국수 공장'], map = core.make(n, 0.12); map.name = A[Math.floor(r() * A.length)] + ' ' + B[Math.floor(r() * B.length)]; map.tip = '오늘 하루만 열리는 던전이에요. 아무도 답을 몰라요.'; return map;
+    const n = +id.slice(1), r = TD.rng(n), A = ['눅눅한', '삐걱대는', '수상한', '반쯤 잠긴', '기름진', '쌀쌀한', '출출한', '끈적한', '소문난', '주인 없는'], B = ['찬장', '지하 창고', '뒷부엌', '장독대', '반찬방', '식기 통로', '누룽지 골목', '굴뚝 밑', '식혜 우물', '국수 공장'], map = fairDay(n); map.name = A[Math.floor(r() * A.length)] + ' ' + B[Math.floor(r() * B.length)]; map.tip = '오늘 하루만 열리는 던전이에요. 아무도 답을 몰라요.'; return map;
   }
 
   // --- 머릿속 연습을 맡은 일꾼 ---
@@ -61,7 +63,7 @@
 
   // --- 숫자판 ---
   function gauges() {
-    $('points').textContent = mem.points.toLocaleString('ko-KR'); $('nick').textContent = mem.you.nick; const live = S.playing; for (const b of $('pranks').children) b.disabled = !live || mem.points < PRICE[b.dataset.act]; const t = S.trust ? S.trust.all() : .5; $('trustBar').style.width = $('trustN').textContent = Math.round(t * 100) + '%';
+    $('points').textContent = mem.points.toLocaleString('ko-KR'); $('nick').textContent = mem.you.nick; const live = S.playing; for (const b of $('pranks').children) b.disabled = !live || mem.points < PRICE[b.dataset.act] || (b.dataset.act === 'wake' && !(play.s && play.s.mons.some(m => m.st === 0 || m.st === 2))); const t = S.trust ? S.trust.all() : .5; $('trustBar').style.width = $('trustN').textContent = Math.round(t * 100) + '%';
     if (!play || !play.s) return; const s = play.s, m = play.map; $('hTry').textContent = play.runs.length + (S.playing || S.state === 'talk' ? 1 : 0) || 1; $('hHp').style.transform = `scaleX(${clamp(s.hp / 100, 0, 1)})`; $('hFood').style.transform = `scaleX(${clamp(s.food / m.food, 0, 1)})`; $('hOil').style.transform = `scaleX(${clamp(s.oil / Math.max(1, m.oil), 0, 1)})`;
     const g = $('hBag').getContext('2d'); g.clearRect(0, 0, 180, 60); let k = 0; for (let i = 0; i < 3; i++) { g.strokeStyle = '#5a5d78'; g.lineWidth = 3; g.strokeRect(3 + i * 60, 3, 54, 54); } s.bag.forEach((n, i) => { for (let j = 0; j < n && k < 3; j++) TD.draw.item(g, i, 30 + k++ * 60, 30, 56); });
     const q = $('hHunch').getContext('2d'), h = play.hist.slice(-70); q.clearRect(0, 0, 240, 60); q.strokeStyle = '#5a5d78'; q.lineWidth = 2; q.beginPath(); q.moveTo(0, 30); q.lineTo(240, 30); q.stroke(); const z = v => 30 - clamp((v - play.vm) / (play.vs + .03), -3, 3) * 9; q.lineWidth = 4; q.lineJoin = 'round'; q.strokeStyle = play.nerves > .6 ? '#e07b7f' : '#9fd0c4'; q.beginPath(); h.forEach((v, i) => q[i ? 'lineTo' : 'moveTo'](236 - (h.length - 1 - i) * 3.35, z(v))); q.stroke();
@@ -88,7 +90,7 @@
     show.tick(S.vt); show.say('open'); chat.burst('open', 5, facts(), 500);
     const w = await ask({ do: 'open', map, w: mem.brain ? TD.unpack(mem.brain) : null, seed }); if (token !== S.token) return; core.setMap(map); core.brain(-1).set(w.w); play.open(map, seed); S.view = { snap: play.s, k: 1, face: 1 }; S.ready = true; gauges(); await quiet(); show.say('goal0'); await quiet();
     let win = false;
-    for (let n = 1; n <= LAST; n++) {
+    const t00 = S.vt; for (let n = 1; n <= LAST && !(n > 10 && S.vt - t00 > 480000); n++) { // 너무 길어지면 미결로 넘김
       if (n > 1) { play.begin(); S.view = { snap: play.s, k: 1, face: 1 }; } const last = play.runs[play.runs.length - 1]; S.state = 'live'; S.playing = true; show.say('start', { type: 'start', name: last && last.over < 3 ? last.name : '', k: last ? last.again : 0 }); chat.burst('start', 1, facts()); mem.points += 15; S.next = S.vt + 500; S.hold = 0; gauges(); girl.toViewer = .3; await until(() => !S.playing);
       const r = play.runs[play.runs.length - 1]; mem.runs++; if (r.over === 5) { win = true; break; }
       const study = ask({ do: 'study', n: 3, ms: 2600 }); await nap(500); await quiet(); await slip(r); const d = await study; if (token !== S.token) return; core.brain(-1).set(d.w); mem.brain = TD.pack(d.w); show.day.prac += d.runs; show.day.pwin += d.wins; mem.prac += d.runs; mem.you.prac += d.runs;

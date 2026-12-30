@@ -19,7 +19,7 @@ TD_PART(function (root) {
   class Play {
     constructor(core, o) { this.core = core; this.x = core.x; this.o = Object.assign({ feel: true }, o); this.r = TD.rng(this.o.seed || 1); this.trust = this.o.trust || new Trust(); this.runs = []; this.best = 0; this.nerves = 0.2; }
     open(map, seed) {
-      this.map = map; this.baseT = map.traps.length; this.baseI = map.items.length; this.far = TD.distances(map); this.core.setMap(map); this.x.castOpen(seed >>> 0, -1); this.runs = []; this.kills = {}; this.hurts = {}; this.names = {}; this.nNames = {}; this.rumors = []; this.best = 0; this.seenGoal = 0; this.vm = 0; this.vs = 0.3; this.cleared = 0;
+      this.map = map; this.baseT = map.traps.length; this.baseI = map.items.length; this.far = TD.distances(map); this.core.setMap(map); this.x.castOpen(seed >>> 0, -1); this.runs = []; this.kills = {}; this.gone = {}; this.hurts = {}; this.names = {}; this.nNames = {}; this.rumors = []; this.best = 0; this.seenGoal = 0; this.vm = 0; this.vs = 0.3; this.cleared = 0;
       this.begin(true);
     }
     begin(first) {
@@ -64,7 +64,7 @@ TD_PART(function (root) {
         if (g >= 0 && g <= 5 && !this.said.near) { this.said.near = 1; put('near', {}); }
         if (rec && this.runs.length && this.once('rec', 60)) put('record', { pct: Math.round(w * 100) }); if (w > this.best) this.best = w;
         // 전에 당한 함정 옆을 무사히 지나감
-        for (const i in this.hurts) { const q = map.traps[i]; if (!q || s.trap[i].off || s.evT == i) continue; const d = Math.abs(q.pos % W - s.pos % W) + Math.abs((q.pos / W | 0) - (s.pos / W | 0)); if (d <= 1 && s.trap[i].now) this.passed[i] = s.t; else if (this.passed[i] && d >= 3) { delete this.passed[i]; if (this.once('pass' + i, 90)) put('pass', { i: +i, name: this.name(i), times: this.hurts[i] }); } }
+        for (const i in this.hurts) { const q = map.traps[i]; if (!q || s.trap[i].off || s.evT == i) continue; const d = Math.abs(q.pos % W - s.pos % W) + Math.abs((q.pos / W | 0) - (s.pos / W | 0)); if (d <= 1 && s.trap[i].now) this.passed[i] = s.t; else if (this.passed[i] && d >= 3) { delete this.passed[i]; if (this.once('pass' + i, 90)) { put('pass', { i: +i, name: this.name(i), times: this.hurts[i], first: !this.gone[i] }); this.gone[i] = 1; } } }
         if (s.t > 40 && this.once('wander', 45) && new Set(this.trail.slice(-32)).size < 9) put('wander', {});
         if (drop > 0.22 + this.vs * 0.8 && s.evT < 0 && !s.evM && this.once('dread', 22)) put('dread', { drop }); if (-drop > 0.22 + this.vs * 0.8 && this.once('hope', 26)) put('hope', { rise: -drop });
       }
@@ -80,7 +80,7 @@ TD_PART(function (root) {
       const n = this.runs.length + 1, over = s.over, k = s.killer, map = this.map, prevBest = this.runs.reduce((m, r) => Math.max(m, r.went), 0);
       const r = { n, over, t: s.t, pos: s.pos, killer: k, went: this.went, nerves: this.nerves, v: this.hist[Math.max(0, this.hist.length - 4)], peak: Math.max(...this.hist.slice(0, -1)) };
       if (over === 5) { const first = !this.cleared++; this.runs.push(r); put('clear', { first, n, t: s.t, hp: s.hp }); return; }
-      r.mine = k >= 0 && !!this.yours[k]; const key = over === 1 ? 't' + k : 'w' + over; this.kills[key] = r.again = (this.kills[key] || 0) + 1; r.key = key; r.name = over === 1 ? this.name(k) : over === 2 ? '묵이' : '';
+      r.mine = over === 1 && k >= 0 && !!this.yours[k]; const key = over === 1 ? 't' + k : 'w' + over; this.kills[key] = r.again = (this.kills[key] || 0) + 1; r.key = key; r.name = over === 1 ? this.name(k) : over === 2 ? '묵이' : '';
       r.known = over === 1 && book[k] === 2; const knew = over === 1 && now[k] === 2, sus = over === 1 && now[k] === 1; let me = 0, you = 0;
       if (r.mine) { you = 80; me = 0; } else if (over === 1) me = knew ? 90 : r.known ? 70 : sus ? 60 : 0; else if (over === 2) { me = 50; if (this.woke) { you = 60; me = 20; } } else if (over === 3) me = 80; else me = 100;
       if (this.dark && !r.mine && over !== 4) { you = Math.max(you, 30); me = Math.round(me * 0.6 / 10) * 10; } r.me = me; r.you = you; r.it = 100 - me - you; r.close = this.went > 0.75; r.told = over === 1 && this.wasTold(map.traps[k]);
