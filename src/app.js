@@ -6,9 +6,9 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), rnd = () => (Math.random() * 4294967296) >>> 0;
 
   // --- 저장: 뇌, 시청자 기록 ---
-  let mem; const fresh = () => ({ you: TD.freshViewer(), points: 200, brain: null, runs: 0, prac: 0, done: {} });
+  let mem; const fresh = () => ({ you: TD.freshViewer(), points: 200, brain: null, runs: 0, prac: 0, done: {}, said: [] });
   const load = () => { try { mem = Object.assign(fresh(), JSON.parse(root.localStorage.getItem(KEY) || '{}')); } catch (e) { mem = fresh(); } mem.you = Object.assign(TD.freshViewer(), mem.you); };
-  const save = () => { if (S.trust) mem.you.trust = S.trust.d; try { root.localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 저장을 막은 브라우저 */ } };
+  const save = () => { if (show && show.log.length) { mem.said = mem.said.concat(show.log.splice(0).map(l => l.id)).slice(-160); } if (S.trust) mem.you.trust = S.trust.d; try { root.localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 저장을 막은 브라우저 */ } };
 
   const S = { state: 'title', vt: 0, speed: 1, token: 0, playing: false, moments: [], shots: [], mugs: {}, view: null };
   let core, board, girl, voice, chat, show, play, worker, jobs = {}, jobN = 0;
@@ -77,7 +77,7 @@
   // --- 방송 한 편 ---
   async function stream(id) {
     const token = ++S.token; waits.length = 0; const def = TD.MAPS.find(m => m.id === id), map = TD.parse(def), seed = rnd(); map.name = def.name; S.id = id; doc.body.dataset.state = 'live'; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${def.name}. ${def.tip}`;
-    mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
+    mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
     show.tick(S.vt); show.say('open'); chat.burst('open', 5, facts(), 500);
     const w = await ask({ do: 'open', map, w: mem.brain ? TD.unpack(mem.brain) : null, seed }); if (token !== S.token) return; core.setMap(map); core.brain(-1).set(w.w); play.open(map, seed); S.view = { snap: play.s, k: 1, face: 1 }; S.ready = true; gauges(); await quiet(); show.say('goal0'); await quiet();
     let win = false;

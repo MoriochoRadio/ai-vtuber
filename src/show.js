@@ -8,7 +8,7 @@ TD_PART(function (root) {
   TD.freshViewer = () => ({ nick: '익명', laughs: 0, cheers: 0, pranks: 0, lies: 0, hits: 0, tips: 0, wins: 0, visits: 0, deaths: 0, prac: 0, gifts: 0, trust: null });
 
   class Show {
-    constructor(o) { this.o = o; this.r = TD.rng(o.seed || 5); this.you = o.you || TD.freshViewer(); this.now = 0; this.cur = null; this.wait = null; this.used = {}; this.nUsed = 0; this.quiet = 0; this.face = 'smile'; this.reflex = null; this.boast = -1e9; this.day = { laughs: 0, cheers: 0, pranks: 0, forks: 0, jellies: 0, prac: 0, told: -1e9 }; this.laughedAt = -1e9; this.log = []; this.nextIdle = 5000; }
+    constructor(o) { this.o = o; this.r = TD.rng(o.seed || 5); this.you = o.you || TD.freshViewer(); this.now = 0; this.cur = null; this.wait = null; this.used = {}; this.nUsed = 0; for (const id of o.said || []) this.used[id] = { n: (this.used[id] || { n: 0 }).n + 1, at: -99 }; this.quiet = 0; this.face = 'smile'; this.reflex = null; this.boast = -1e9; this.day = { laughs: 0, cheers: 0, pranks: 0, forks: 0, jellies: 0, prac: 0, told: -1e9 }; this.laughedAt = -1e9; this.log = []; this.nextIdle = 5000; }
     // 지금 상황을 조건 낱말들로
     ctx(ev) {
       const p = this.o.play, s = p && p.s, y = this.you, d = this.day, c = new Set(), runs = p ? p.runs : [], done = runs[runs.length - 1], n = p ? runs.length + (ev && (ev.type === 'die' || ev.type === 'clear') ? 0 : 1) : 1, on = (k, v) => v && c.add(k), last = ev && ev.type === 'die' ? runs[runs.length - 2] : done;
