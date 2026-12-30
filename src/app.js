@@ -14,6 +14,13 @@
   let core, board, girl, voice, chat, show, play, worker, jobs = {}, jobN = 0;
   load();
 
+  // --- 사건(던전) 찾기. day는 날짜에서 씨앗을 얻어 만드는 던전이라, 같은 날이면 누구에게나 같음 ---
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  function caseOf(id) {
+    if (id[0] !== 'd' || id === 'dark' || id === 'doors') { const def = TD.MAPS.find(m => m.id === id), map = TD.parse(def); map.name = def.name; map.tip = def.tip; return map; }
+    const n = +id.slice(1), r = TD.rng(n), A = ['눅눅한', '삐걱대는', '수상한', '반쯤 잠긴', '기름진', '쌀쌀한', '출출한', '끈적한', '소문난', '주인 없는'], B = ['찬장', '지하 창고', '뒷부엌', '장독대', '반찬방', '식기 통로', '누룽지 골목', '굴뚝 밑', '식혜 우물', '국수 공장'], map = core.make(n, 0.12); map.name = A[Math.floor(r() * A.length)] + ' ' + B[Math.floor(r() * B.length)]; map.tip = '오늘 하루만 열리는 던전이에요. 아무도 답을 몰라요.'; return map;
+  }
+
   // --- 머릿속 연습을 맡은 일꾼 ---
   function hire() { const url = URL.createObjectURL(new Blob([TD.workerSource()], { type: 'text/javascript' })); worker = new Worker(url); worker.onmessage = e => { const j = jobs[e.data.id]; delete jobs[e.data.id]; if (j) j(e.data); }; }
   const ask = m => new Promise(ok => { m.id = ++jobN; jobs[m.id] = ok; worker.postMessage(m); });
@@ -76,7 +83,7 @@
 
   // --- 방송 한 편 ---
   async function stream(id) {
-    const token = ++S.token; waits.length = 0; const def = TD.MAPS.find(m => m.id === id), map = TD.parse(def), seed = rnd(); map.name = def.name; S.id = id; doc.body.dataset.state = 'live'; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; S.mindwin = 0; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${def.name}. ${def.tip}`;
+    const token = ++S.token; waits.length = 0; const map = caseOf(id), seed = rnd(); S.id = id; doc.body.dataset.state = 'live'; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; S.mindwin = 0; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${map.name}. ${map.tip}`;
     mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
     show.tick(S.vt); show.say('open'); chat.burst('open', 5, facts(), 500);
     const w = await ask({ do: 'open', map, w: mem.brain ? TD.unpack(mem.brain) : null, seed }); if (token !== S.token) return; core.setMap(map); core.brain(-1).set(w.w); play.open(map, seed); S.view = { snap: play.s, k: 1, face: 1 }; S.ready = true; gauges(); await quiet(); show.say('goal0'); await quiet();
@@ -101,7 +108,7 @@
   function party() { const p = $('party'); for (const i of [...p.querySelectorAll('i')]) i.remove(); for (let k = 0; k < 26; k++) { const i = doc.createElement('i'); i.style.cssText = `left:${(k * 37 + 5) % 100}%;--c:${['#efd8d6', '#d5e2e6', '#ece0bd', '#fdfdfb'][k % 4]};--t:${2.6 + (k * 7 % 10) / 6}s;--d:${.5 + (k * 13 % 17) / 9}s;--r:${(k * 47) % 60 - 30}deg`; p.append(i); } p.hidden = false; }
   function finish(win) {
     $('party').hidden = true; S.state = 'end'; const you = mem.you, a = S.start, seen = new Set(), pick = S.moments.filter(m => m.img).sort((x, y) => y.score - x.score).filter(m => { const k = m.key.split('.')[0] + m.n; if (seen.has(k) || (m.key === 'verdict' && seen.has('v'))) return false; seen.add(k); if (m.key === 'verdict') seen.add('v'); return true; }).slice(0, 3).sort((x, y) => x.n - y.n);
-    const best = Object.entries(play.hurts).sort((x, y) => y[1] - x[1])[0]; S.reportData = { win, map: play.map.name, runs: play.runs, picks: pick, prac: show.day.prac, pwin: show.day.pwin, nick: you.nick, tips: you.tips - a.tips, hits: you.hits - a.hits, pranks: you.pranks - a.pranks, cheers: you.cheers - a.cheers, gifts: you.gifts - a.gifts, laughs: you.laughs - a.laughs, worst: best ? { name: play.name(+best[0]), n: best[1] } : null }; const ready = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve(); ready.then(() => TD.report($('report'), S.reportData)); const k = ORDER.indexOf(S.id); S.nextId = win ? ORDER[(k + 1) % ORDER.length] : S.id; $('next').textContent = win ? `다음 사건: ${TD.MAPS.find(m => m.id === S.nextId).name}` : '한 번 더 도전 보기'; $('again').hidden = !win; $('end').hidden = false; $('next').focus({ preventScroll: true }); titles();
+    const best = Object.entries(play.hurts).sort((x, y) => y[1] - x[1])[0]; S.reportData = { win, map: play.map.name, runs: play.runs, picks: pick, prac: show.day.prac, pwin: show.day.pwin, nick: you.nick, tips: you.tips - a.tips, hits: you.hits - a.hits, pranks: you.pranks - a.pranks, cheers: you.cheers - a.cheers, gifts: you.gifts - a.gifts, laughs: you.laughs - a.laughs, worst: best ? { name: play.name(+best[0]), n: best[1] } : null }; const ready = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve(); ready.then(() => TD.report($('report'), S.reportData)); const k = ORDER.indexOf(S.id), left = ORDER.find(q => !mem.done[q]); S.nextId = !win ? S.id : k < 0 ? left || ORDER[0] : k === ORDER.length - 1 ? 'd' + today() : ORDER[k + 1]; $('next').textContent = win ? `다음 사건: ${S.nextId[0] === 'd' && +S.nextId.slice(1) ? '오늘만 열리는 던전' : TD.MAPS.find(m => m.id === S.nextId).name}` : '한 번 더 도전 보기'; $('again').hidden = !win; $('end').hidden = false; $('next').focus({ preventScroll: true }); titles();
   }
 
   // --- 시청자가 하는 일 ---
@@ -144,7 +151,7 @@
 
   // --- 첫 화면 ---
   function titles() {
-    const best = ORDER.find(id => !mem.done[id]) || ORDER[0], at = S.nextId || best; $('cases').innerHTML = ''; for (const id of ORDER) { const m = TD.MAPS.find(a => a.id === id), l = doc.createElement('label'), i = doc.createElement('input'), s = doc.createElement('small'); i.type = 'radio'; i.name = 'case'; i.value = id; i.checked = id === at; s.textContent = mem.done[id] ? `해결, 최고 ${mem.done[id].n}번 만에` : m.need; l.append(i, m.name, s); $('cases').append(l); }
+    const best = ORDER.find(id => !mem.done[id]) || ORDER[0], at = S.nextId || best; $('cases').innerHTML = ''; const day = 'd' + today(); for (const id in mem.done) if (/^d\d+$/.test(id) && id !== day) delete mem.done[id]; for (const id of ORDER.concat(day)) { const m = id === day ? { name: '오늘만 열리는 던전', need: '날마다 바뀌고, 하루 뒤에는 사라져요' } : TD.MAPS.find(a => a.id === id), l = doc.createElement('label'), i = doc.createElement('input'), s = doc.createElement('small'); i.type = 'radio'; i.name = 'case'; i.value = id; i.checked = id === at; s.textContent = mem.done[id] ? `해결, 최고 ${mem.done[id].n}번 만에` : m.need; if (id === day) l.className = 'wide'; l.append(i, m.name, s); $('cases').append(l); }
     $('myNick').value = mem.you.nick === '익명' ? '' : mem.you.nick; $('record').textContent = mem.runs ? `지금까지 ${mem.runs}번 들어가서 국자 ${mem.you.wins}개를 찾았어요. 배운 것은 다음 방송으로 이어져요.` : '백대영의 뇌는 지금 완전히 백지예요. 첫 방송을 켜면 거기서부터 배워요.';
   }
   function home() { S.token++; waits.length = 0; S.playing = false; S.state = 'title'; doc.body.dataset.state = 'title'; $('end').hidden = $('party').hidden = true; if (voice) voice.hush(); girl.hush(); clearWall(); titles(); poseTitle(); save(); requestAnimationFrame(fit); }
