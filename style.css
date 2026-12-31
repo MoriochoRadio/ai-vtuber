@@ -132,7 +132,7 @@ dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; wi
 @media (max-width: 920px) {
   .top { padding: 8px 12px; gap: 8px; } .top .name { font-size: 18px; } .top .case { display: none; } .tools { margin-left: auto; } .tools button { padding: 7px 9px; font-size: 12.5px; }
   main { display: flex; flex-direction: column; padding: 0 0 20px; gap: 12px; }
-  .air { display: flex; flex-direction: column; border-radius: 0; } .wall { position: absolute; left: 0; right: 0; top: 0; height: 38dvh; } .cam { height: 38dvh; flex: none; } .sub { order: 2; min-height: 70px; padding: 4px 14px 8px; font-size: 23px; } .play { order: 3; }
+  .air { display: flex; flex-direction: column; border-radius: 0; } .wall { position: absolute; left: 0; right: 0; top: 0; height: 38svh; } .cam { height: 38svh; flex: none; } .sub { order: 2; min-height: 70px; padding: 4px 14px 8px; font-size: 23px; } .play { order: 3; }
   .mug { width: 62px; } .mug canvas { width: 54px; height: 42px; } .wall .frame { height: 78%; }
   .hud { padding: 5px 12px; gap: 11px; height: 38px; } .hud .bar dd { width: 40px; } .hud .bag { display: none; } .hud .hunch canvas { width: 78px; }
   .desk { grid-template-columns: 1fr; padding: 0 12px; gap: 9px; } .purse, .trust { justify-content: space-between; } .pranks, #react, .hint { grid-column: 1; } #react { justify-content: stretch; order: -2; } .pranks { order: -1; display: grid; grid-template-columns: 1fr 1fr; } #react button { flex: 1; } .pranks button { justify-content: space-between; } .hint { text-align: left; order: -3; }
@@ -140,8 +140,8 @@ dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; wi
   .party .stamp { left: 50%; top: 62%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-width: 9px; font-size: 42px; }
   .study small { float: none; display: block; }
   .slip { padding: 13px 16px; top: 52%; width: 92%; } .slip dl { font-size: 13.5px; } .slip dt, .slip dd { padding: 4px 0; } .slip h2 { font-size: 18px; } .stamp { width: 86px; height: 86px; font-size: 18px; border-width: 4px; }
-  body[data-state=title] .cam { inset: 44px 0 auto; height: 44dvh; } body[data-state=title] .wall { height: 60dvh; } body[data-state=title] .air { inset: 0 0 auto; height: 60dvh; } body[data-state=title] .wall .frame { inset: 50px 5% auto; height: 60%; } body[data-state=title] { background: var(--wall); }
-  .title { padding: calc(36dvh - 10px) 14px 26px; display: block; } .title .sheet { width: auto; padding: 20px 20px 18px; box-shadow: 5px 6px 0 -1px var(--pink), 10px 12px 0 -2px var(--blue); } .title h1 { font-size: 44px; } .title .lead { font-size: 16px; margin: 9px 0 5px; }
+  body[data-state=title] .cam { inset: 44px 0 auto; height: 44svh; } body[data-state=title] .wall { height: 60svh; } body[data-state=title] .air { inset: 0 0 auto; height: 60svh; } body[data-state=title] .wall .frame { inset: 50px 5% auto; height: 60%; } body[data-state=title] { background: var(--wall); }
+  .title { padding: calc(36svh - 10px) 14px 26px; display: block; } .title .sheet { width: auto; padding: 20px 20px 18px; box-shadow: 5px 6px 0 -1px var(--pink), 10px 12px 0 -2px var(--blue); } .title h1 { font-size: 44px; } .title .lead { font-size: 16px; margin: 9px 0 5px; }
   .end { padding: 14px; } .end .sheet { flex-direction: column; gap: 16px; } .end canvas { height: auto; width: 100%; } .ends { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

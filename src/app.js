@@ -88,7 +88,7 @@
   // --- 방송 한 편 ---
   async function stream(id) {
     const token = ++S.token; waits.length = 0; const map = caseOf(id), seed = rnd(); S.id = id; doc.body.dataset.state = 'live'; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; S.mindwin = 0; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${map.name}. ${map.tip}`;
-    mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); play.redo = !!mem.done[id]; girl.lounge = false; chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
+    gauges(); mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); play.redo = !!mem.done[id]; girl.lounge = false; chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
     show.tick(S.vt); show.say('open'); chat.burst('open', 5, facts(), 500);
     const w = await ask({ do: 'open', map, w: mem.brain ? brainOf() : null, seed }); if (token !== S.token) return; core.setMap(map); core.brain(-1).set(w.w); play.open(map, seed); S.view = { snap: play.s, k: 1, face: 1 }; S.ready = true; gauges(); await quiet(); show.say('goal0'); await quiet();
     let win = false;
@@ -138,7 +138,7 @@
   // --- 화면 돌리기 ---
   let prev = 0; const slow = { n: 0, sum: 0 };
   function frame(now) {
-    root.requestAnimationFrame(frame); const raw = prev ? now - prev : 16; prev = now; const dt = Math.min(100, raw) * S.speed; if (doc.hidden) return; S.vt += dt; const live = S.state !== 'title' && show;
+    root.requestAnimationFrame(frame); const raw = prev ? now - prev : 16; prev = now; const dt = Math.min(100, raw) * S.speed; if (doc.hidden) return; if (S.refit) { S.refit = false; fit(); } S.vt += dt; const live = S.state !== 'title' && show;
     if (live && S.state !== 'end') {
       show.tick(S.vt); if (S.ready) chat.tick(S.vt, facts()); if (!show.busy && subT.textContent && S.vt > show.quiet + 900) { subT.textContent = ''; sub.dataset.face = ''; }
       if (S.playing && S.vt >= S.next && S.vt >= (S.hold || 0)) { S.gap = pace(); S.next = S.vt + S.gap; if (step()) over(); }
@@ -172,7 +172,7 @@
     for (const b of doc.querySelectorAll('[data-act]')) b.onclick = () => act(b.dataset.act); $('say').addEventListener('submit', e => { e.preventDefault(); const t = $('text').value.trim(); $('text').value = ''; if (t) typed(t); });
     const pick = $('pick'), openPick = p => { if (!can() || p < 0 || !play.map.ter[p]) { pick.hidden = true; board.opt.mark = -1; return; } S.at = p; board.opt.mark = p; const c = board.c, w = c.clientWidth / TD.W, x = (p % TD.W + .5) * w, y = Math.floor(p / TD.W) * w; pick.hidden = false; const half = pick.offsetWidth / 2 + 4; pick.style.left = clamp(x, half, c.clientWidth - half) + 'px'; pick.style.top = (y < pick.offsetHeight ? y + w + pick.offsetHeight + 8 : y) + 'px'; }; $('board').addEventListener('pointerdown', e => openPick(board.at(e))); $('board').addEventListener('keydown', e => { const d = { ArrowUp: -TD.W, ArrowDown: TD.W, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && can()) { e.preventDefault(); const p = (board.opt.mark >= 0 ? board.opt.mark : play.s.pos) + d; if (p >= 0 && p < TD.NC && play.map.ter[p]) openPick(p); } else if (e.key === 'Enter' && !pick.hidden) pick.firstElementChild.focus(); });
     for (const b of pick.children) b.onclick = () => { pick.hidden = true; board.opt.mark = -1; if (b.dataset.tip === 'trap') tip('trap', S.at, '거기 함정이에요!'); else tip('way', S.at, '이쪽으로 오세요!'); };
-    root.addEventListener('resize', fit); if (root.ResizeObserver) new ResizeObserver(fit).observe($('cam')); root.addEventListener('pagehide', save); doc.addEventListener('visibilitychange', () => { if (!doc.hidden && voice.on) voice.wake(); }); root.requestAnimationFrame(frame);
+    const refit = () => { S.refit = true; }; root.addEventListener('resize', refit); if (root.ResizeObserver) new ResizeObserver(refit).observe($('cam')); root.addEventListener('pagehide', save); doc.addEventListener('visibilitychange', () => { if (!doc.hidden && voice.on) voice.wake(); }); root.requestAnimationFrame(frame);
   }
   TD.app = { S, stream, act, tip, typed, home, get play() { return play; }, get show() { return show; }, get girl() { return girl; }, get mem() { return mem; } };
   if (TD.Core) boot();
