@@ -39,7 +39,7 @@
     sub.dataset.face = b.face; subT.textContent = b.text; sub.classList.remove('pop'); void sub.offsetWidth; sub.classList.add('pop'); voice.speak(b.text, b.face); girl.set(b.face, 'say'); girl.speak(b.text);
     const base = cur.key.split('.')[0]; girl.toViewer = /open|goal0|verdict|laugh|tip|tipEnd|tipGive|prank|gift|cheer|told|hello|huh|broke|after|end/.test(base) ? 1 : /die|clear/.test(base) ? .7 : base === 'start' ? .5 : .12; girl.zoomTo = /scream|rage|cry|joy|ouch/.test(b.face) ? .75 : /shy|blank|sulk/.test(b.face) ? .4 : 0;
     // 명장면의 한마디: 말줄임이 아닌 말 가운데 얼굴이 가장 센 것
-    if (S.mark && S.mark.key === cur.key && /[가-힣]{2}/.test(b.text)) { const w = ({ scream: 5, joy: 5, rage: 5, cry: 4, sulk: 3, shy: 3, ouch: 4, shock: 2, nervous: 2 }[b.face] || 1) + Math.min(b.text.length, 16) / 20; if (w > (S.mark.w || 0)) { S.mark.w = w; S.mark.quote = b.text; S.shots = S.shots.filter(q => q.m !== S.mark); S.shots.push({ at: root.performance.now() + 260, m: S.mark, face: b.face }); } }
+    if (S.mark && S.mark.key === cur.key && /[가-힣]{2}/.test(b.text)) { const w = ({ scream: 5, joy: 5, rage: 5, cry: 4, sulk: 3, shy: 3, ouch: 4, shock: 2, nervous: 2 }[b.face] || 1) + Math.min(b.text.length, 16) / 20; if (w > (S.mark.w || 0)) { S.mark.w = w; S.mark.quote = b.text; S.shots = S.shots.filter(q => q.m !== S.mark); S.shots.push({ at: girl.t + .3, m: S.mark, face: b.face }); } }
   }
   function hush() { voice.hush(); girl.hush(); if (S.state === 'live') { girl.toViewer = 0; girl.zoomTo = 0; } }
 
@@ -147,10 +147,10 @@
     for (let i = waits.length - 1; i >= 0; i--) { const w = waits[i]; if (w.token !== S.token) waits.splice(i, 1); else if (w.f()) { waits.splice(i, 1); w.ok(); } }
     if (S.view && live) { const v = S.view; if (v.snap.over && S.deadAt !== undefined && !S.playing) { v.k = 1; v.dead = Math.max(.02, clamp((S.vt - S.deadAt) / (v.won ? 1600 : 800), 0, 1)); } else { v.dead = 0; v.k = clamp(1 - (S.next - S.vt) / (S.gap || 145), 0, 1); } board.draw(v, now / 1000); }
     girl.playing = S.playing; girl.rate = S.speed; girl.tick(dt / 1000 / (S.speed > 1 ? 1.35 : 1));
-    for (let i = S.shots.length - 1; i >= 0; i--) if (now >= S.shots[i].at) { const s = S.shots.splice(i, 1)[0]; s.m.img = snap(); s.m.face = s.face; const has = S.moments.filter(m => m.img); if (has.length > 12) has.sort((a, b) => a.score - b.score)[0].img = null; } // 오래 봐도 사진은 열두 장까지만
+    for (let i = S.shots.length - 1; i >= 0; i--) if (girl.t >= S.shots[i].at && (girl.face === S.shots[i].face || girl.t > S.shots[i].at + .6)) { const s = S.shots.splice(i, 1)[0]; s.m.img = snap(); s.m.face = s.face; const has = S.moments.filter(m => m.img); if (has.length > 12) has.sort((a, b) => a.score - b.score)[0].img = null; } // 오래 봐도 사진은 열두 장까지만
     if (girl.ready && !girl.still && S.state !== 'title') { slow.sum += raw; if (++slow.n === 90) { if (slow.sum / 90 > 30 && girl.cap > .8) { girl.cap = Math.max(.8, girl.cap - .4); girl.fit(); } slow.n = slow.sum = 0; } }
   }
-  function snap() { const w = 420, h = 420, c = doc.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#b9c9cb'; g.fillRect(0, 0, w, h); if (!girl.ready) return c; const d = girl.d, side = girl.hs * 2.35 * d, x = girl.hx * d - side / 2, y = girl.hy * d - side * .46; for (const a of [$('girl'), $('marks')]) g.drawImage(a, x, y, side, side, 0, 0, w, h); return c; }
+  function snap() { const w = 420, h = 420, c = doc.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#b9c9cb'; g.fillRect(0, 0, w, h); if (!girl.ready) return c; const d = girl.d, side = girl.hs * 2.0 * d, x = girl.hx * d - side / 2, y = girl.hy * d - side * .5; for (const a of [$('girl'), $('marks')]) g.drawImage(a, x, y, side, side, 0, 0, w, h); return c; }
   function fit() { const b = $('board').parentElement; if (b.clientWidth) board.fit(b.clientWidth); girl.fit(); if (Object.keys(S.mugs).length) strings(); }
 
   // --- 첫 화면 ---

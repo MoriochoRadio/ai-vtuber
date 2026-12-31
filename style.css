@@ -8,6 +8,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
+body:has(.end:not([hidden])) { overflow: hidden; }
 html { background: var(--felt-dk); -webkit-text-size-adjust: 100%; }
 body { font: 400 15px/1.5 'Gothic A1', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); background: var(--felt); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; word-break: keep-all; }
 button, input { font: inherit; color: inherit; }
@@ -46,6 +47,7 @@ main { flex: 1; width: 100%; max-width: 1640px; margin: 0 auto; padding: 16px 20
 .wall { background: linear-gradient(#c5d2d3 0 72%, #a9bcbe 72% 73%, #9db1b3 73%); }
 .wall .frame { position: absolute; inset: 4% 4% auto; height: 64%; background: #e6ebea; border: 5px solid #8b9c9d; border-radius: 3px; }
 .wall .frame b { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 400 14px/1.3 var(--big); color: #7c8a92; white-space: nowrap; }
+.wall:not(:has(.mug)) .frame::after { content: '아직 접수된 사고가 없어요'; position: absolute; left: 0; right: 0; top: 32px; text-align: center; font-size: 13px; color: #7c8a92; }
 .wall svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
 .mug { position: absolute; z-index: 2; width: 74px; padding: 4px 4px 3px; background: #fdfdfb; box-shadow: 0 2px 3px rgba(38, 40, 64, .28); text-align: center; font-size: 11px; font-weight: 700; line-height: 1.25; transform: rotate(var(--r)); }
 .mug::before { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--stamp); }
@@ -89,6 +91,7 @@ main { flex: 1; width: 100%; max-width: 1640px; margin: 0 auto; padding: 16px 20
 .desk { grid-column: 1; display: grid; grid-template-columns: auto auto 1fr; gap: 10px 26px; align-items: center; color: #eaf1ef; }
 .purse, .trust { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cfdedb; } .purse b, .trust b { font: 400 21px/1 var(--big); color: #fff; }
 .gauge { width: 110px; height: 12px; background: var(--felt-dk); border-radius: 2px; position: relative; } .gauge::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #8fb0aa; } .gauge i { display: block; height: 100%; width: 50%; background: var(--mustard); border-radius: 2px; transition: width .4s; }
+.desk button { color: var(--ink); }
 .acts { display: flex; flex-wrap: wrap; gap: 7px; } .pranks { grid-column: 1 / 3; } #react { justify-content: flex-end; }
 .acts button { padding: 11px 15px; } .pranks button { background: var(--blue); display: flex; gap: 8px; align-items: baseline; } .pranks small { font-size: 12px; color: var(--ink-2); } .acts button:hover:not(:disabled) { background: #fff; }
 .hint { font-size: 13px; color: #cfdedb; text-align: right; }
@@ -121,6 +124,7 @@ body:not([data-state=title]) .title { display: none; }
 .end .sheet { display: flex; gap: 24px; align-items: center; max-width: 100%; } .end canvas { height: min(88vh, 960px); width: auto; max-width: 100%; aspect-ratio: 3 / 4; background: var(--paper); box-shadow: 9px 10px 0 -1px var(--pink), 18px 20px 0 -2px var(--blue); } .ends { display: flex; flex-direction: column; gap: 9px; }
 dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; width: calc(100% - 32px); background: var(--paper); color: var(--ink); margin: auto; } dialog::backdrop { background: rgba(31, 40, 60, .6); } dialog h2 { font: 400 26px/1.2 var(--big); } dialog ul { padding: 0; list-style: none; margin: 12px 0 18px; display: grid; gap: 11px; } dialog .ends { flex-direction: row; justify-content: space-between; } dialog #wipe { background: none; font-weight: 400; text-decoration: underline; }
 
+@media (min-width: 921px) and (max-height: 900px) { .title { padding-bottom: 2vh; } .title .sheet { padding: 22px 30px 18px; } .title h1 { font-size: clamp(42px, 4.6vw, 62px); } .title form { margin-top: 13px; } .title #myNick { margin-bottom: 11px; padding: 7px 12px; } .cases { margin-bottom: 13px; gap: 5px; } .cases label { padding: 6px 11px; } .title .go { padding: 12px; } }
 @media (min-width: 921px) and (max-height: 760px) { main { padding-top: 10px; gap: 10px; } .sub { min-height: 74px; font-size: 27px; } .air { max-width: calc((100vh - 270px) * 2.33); justify-self: center; width: 100%; } .title .sheet { padding: 20px 28px 18px; } .title form { margin-top: 12px; } }
 @media (max-width: 1180px) and (min-width: 921px) { main { grid-template-columns: minmax(0, 1fr) 240px; } .hud .bag, .hud .oil { display: none; } .desk { grid-template-columns: 1fr 1fr; } .pranks { grid-column: 1 / 3; } #react { justify-content: flex-start; grid-column: 1 / 3; } .hint { grid-column: 1 / 3; text-align: left; } .sub { font-size: 27px; } }
 

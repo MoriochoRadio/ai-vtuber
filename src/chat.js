@@ -5,7 +5,7 @@ TD_PART(function (root) {
   const C = {
     trap: ['ㅋㅋㅋㅋㅋㅋ', '아야', '찔렸다', '포크 폼 미쳤다', '바닥 좀 보세요', '아 거기ㅋㅋ', '못 봤대ㅋㅋ', '포크가 이겼다'], mine: ['범인 검거', '{you}님ㅋㅋㅋㅋㅋ', '이건 진짜 {you}님 과실', '너무하네ㅋㅋㅋ', '구상권 가자'],
     bonk: ['말캉ㅋㅋ', '묵한테 맞네', '묵이 화남', '도토리 냄새난다', '말캉!'], chase: ['튀어!!', '묵이 떴다', '뛰어뛰어', '으아아', '불 꺼요 불'], escape: ['오', '살았다', '컨트롤 보소'],
-    die: ['ㅋㅋㅋㅋㅋㅋㅋㅋㅋ', '아이고', '삼가 고인의', '사고 접수됐습니다', '무과실(본인 주장)', '또 갔네', '묵념', '도장 찍어 주세요', '냄비만 남았다', '표정ㅋㅋㅋㅋ'], close: ['아 진짜 다 왔는데', '아까워!!!', '국자 앞에서ㅠㅠ', '악 내가 다 아깝다'], again: ['{who} 씨 {k}건ㅋㅋ', '{who} 씨 단골 확보', '{who} 씨랑 사귀나', '{who} 씨도 지쳤을 듯'],
+    die: ['ㅋㅋㅋㅋㅋㅋㅋㅋㅋ', '아이고', '삼가 고인의', '사고 접수됐습니다', '무과실(본인 주장)', '묵념', '도장 찍어 주세요', '냄비만 남았다', '표정ㅋㅋㅋㅋ'], second: ['또 갔네', '아까도 봤는데 이 장면', '접수 창구 바쁘다'], close: ['아 진짜 다 왔는데', '아까워!!!', '국자 앞에서ㅠㅠ', '악 내가 다 아깝다'], again: ['{who} 씨 {k}건ㅋㅋ', '{who} 씨 단골 확보', '{who} 씨랑 사귀나', '{who} 씨도 지쳤을 듯'],
     hunger: ['밥 좀 먹여요', '아사 방송', '주먹밥 저기 있었는데', '배고프면 나도 저럼'], lost: ['내비 켜 드려요?', '산책 방송'], jinx: ['입 조심하시라니까', '방금 말한 거 어디 갔어요', '플래그 회수'],
     me: ['에이 이건 본인 과실이지', '본인 과실 {me}ㅋㅋㅋ', '심사 공정하네', '이의 기각', '인정합시다'], me0: ['무과실 ㅊㅊ', '이건 진짜 무과실', '드디어 인정받음'],
     hope: ['어 되나?', '조용히 해 봐요', '오늘 되겠는데', '설레발 금지'], record: ['신기록!', '늘었다', '오 여기 처음 봐'], goal: ['국자!!!', '저기다 저기', '제발', '침착하게 제발'], near: ['ㄷㄷㄷ', '숨 참는 중', '제발제발', '가자가자'], pass: ['오 피했다', '학습 완료', '이제 아네', '{who} 씨 의문의 1패'],
@@ -18,7 +18,7 @@ TD_PART(function (root) {
     burst(key, n, S, spread) { let at = this.now + 250 + this.r() * 350; for (let i = 0; i < n; i++) { const t = this.one(key, S || {}); if (t) this.q.push({ at, who: TD.FOLK[Math.floor(this.r() * TD.FOLK.length)], text: t }); at += (spread || 420) * (0.4 + this.r() * 1.2); } }
     hear(evs, S) {
       for (const e of evs) { const s = Object.assign({}, S, { who: e.name || '', k: e.again || e.times || '' }); switch (e.type) {
-        case 'trap': if (e.mine) this.burst('mine', 3, s); else this.burst('trap', this.r() < 0.5 ? 1 : 2, s); break; case 'die': if (e.mine) { this.burst('mine', 3, s); break; } this.burst('die', 3, s); if (e.close) this.burst('close', 2, s); if (e.again > 1 && e.over === 1) this.burst('again', 1, s); if (e.over === 3) this.burst('hunger', 1, s); if (e.over === 4) this.burst('lost', 1, s); break;
+        case 'trap': if (e.mine) this.burst('mine', 3, s); else this.burst('trap', this.r() < 0.5 ? 1 : 2, s); break; case 'die': if (e.mine) { this.burst('mine', 3, s); break; } this.burst('die', e.n > 1 ? 2 : 3, s); if (e.n > 1) this.burst('second', 1, s); if (e.close) this.burst('close', 2, s); if (e.again > 1 && e.over === 1) this.burst('again', 1, s); if (e.over === 3) this.burst('hunger', 1, s); if (e.over === 4) this.burst('lost', 1, s); break;
         case 'clear': this.burst('clear', 9, s, 260); break; case 'tipEnd': if (e.kind === 'trap') this.burst(e.good ? 'right' : 'lie', 1, s); break; case 'goal': this.burst('goal', 3, s); break; case 'near': this.burst('near', 2, s); break; case 'chase': this.burst('chase', 2, s); break; default: if (C[e.type] && this.r() < 0.5) this.burst(e.type, 1, s); } }
     }
     tick(now, S) { this.now = now; if (now > this.next) { this.next = now + 3800 + this.r() * 5200; if (!this.q.length) this.burst('idle', 1, S); } const due = this.q.filter(m => m.at <= now); if (due.length) { this.q = this.q.filter(m => m.at > now); for (const m of due) this.o.post(m); } }
