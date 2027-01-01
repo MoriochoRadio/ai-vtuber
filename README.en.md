@@ -96,7 +96,7 @@ flowchart LR
 | Tries&nbsp;to&nbsp;first&nbsp;clear | Median when a blank brain repeats a single dungeon: First Pot **6** · Shortcut Temptation **7** · Jelly Alley **9** · Rhythm Mill **11** · Dark Kitchen **14** · Hungry Granary **mostly failed within 30** (2026-12-31, measured in Node with the same code) |
 | What&nbsp;practice&nbsp;adds | With only the notebook and no practice, First Pot is not cleared even in 60 tries |
 | Effect&nbsp;of&nbsp;advice | Always pointing toward the ladle cuts the first clear from 5 tries to 3 – 4 in First Pot and from 6 to 4 – 6 in Jelly Alley (median over 6 random starts). Pointing out traps alone barely changes the number of tries |
-| Automated&nbsp;tests | **12 play tests pass**, and so do the **9 tests of the closeness panel's counting and lines** and the **7 tests that open the whole page** (`node --test`, Node 24, 2027-01-01) |
+| Automated&nbsp;tests | **12 play tests pass**, and so do the **9 tests of the closeness panel's counting and lines**, the **6 tests of the hand shapes and wrists** and the **7 tests that open the whole page** (`node --test`, Node 24, 2027-01-01) |
 
 > [!WARNING]
 > **Limits** — There is no record of how many random starts the first-clear table used, and the measuring script is not in the repository. The same dungeon gives different values for different random starts, so the baselines in the advice test are one to three tries lower than the table. Of the eight hand-drawn dungeons, "Free Feast" and "Three Doors" are not in the table. The browser used for this cleanup cannot run 3D, so how smoothly it moves was not seen, and sound and real phones were not checked either.
@@ -122,7 +122,7 @@ After the first version, the commit history is largely about fixing repeated lin
 git clone https://github.com/MoriochoRadio/ai-vtuber.git
 cd ai-vtuber
 start index.html                    # Windows. Use open on macOS, xdg-open on Linux
-npm test                            # 12 play tests and 9 closeness tests, nothing to install
+npm test                            # 12 play, 9 closeness and 6 hand tests, nothing to install
 npm install && npm run test:page    # 7 tests that open the whole page
 npm run build                       # recompile the C code to WebAssembly (needs clang and lld)
 ```

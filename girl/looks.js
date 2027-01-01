@@ -85,7 +85,7 @@
     G = rig.geo();
     const a = y => on(0, y, 0.012);
     CK.ball(G, V.add(a(1.345), [0, 0, 0.006]), [0.012, 0.012, 0.009], { col: T, w: UC, a: [0.9, 0, 0] });
-    CK.strip(G, { pts: [a(1.338), a(1.28), a(1.2), a(1.12)], up: () => [0, 0.1, 1], width: t => mix(0.008, 0.02, smooth(0, 0.9, t)), thick: 0.004, col: T, w: (t, p) => CK.bodyW(p[1]), nt: 24 });
+    CK.strip(G, { pts: [a(1.338), a(1.28), a(1.215), on(0, 1.165, 0.0075), on(0, 1.12, 0.004)], up: () => [0, 0.1, 1], width: t => mix(0.008, 0.02, smooth(0, 0.9, t)), thick: 0.004, col: T, w: (t, p) => CK.bodyW(p[1]), nt: 24 });
     cloth(P, G, '#4e1616', [0.78, 0.6, 0.72]);
     // 바지, 그 위에 조끼
     G = rig.geo();

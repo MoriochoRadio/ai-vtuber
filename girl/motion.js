@@ -92,7 +92,7 @@
   };
   // 몸짓 모음
   const bump = (t, a, b) => { const x = clamp((t - a) / (b - a), 0, 1); return Math.sin(x * Math.PI); };
-  const pose = (g, name, w) => { const P = CK.POSES[name]; for (const s of ['L', 'R']) ['p', 'f', 'q', 'e'].forEach((k, n) => { for (let i = 0; i < 3; i++) g[s + k + i] = mix(g[s + k + i], P[s][n][i], w); }); g.cl = mix(g.cl, P.curlL == null ? .28 : P.curlL, w); g.cr = mix(g.cr, P.curlR == null ? .28 : P.curlR, w); if (P.chest) g.cx += P.chest[0] * w; if (P.head) { g.nx += P.head[0] * w; g.ny += P.head[1] * w; g.nz += P.head[2] * w; } };
+  const pose = (g, name, w) => { if (CK.poseNote) CK.poseNote(g, name, w); const P = CK.POSES[name]; for (const s of ['L', 'R']) ['p', 'f', 'q', 'e'].forEach((k, n) => { for (let i = 0; i < 3; i++) g[s + k + i] = mix(g[s + k + i], P[s][n][i], w); }); g.cl = mix(g.cl, P.curlL == null ? .28 : P.curlL, w); g.cr = mix(g.cr, P.curlR == null ? .28 : P.curlR, w); if (P.chest) g.cx += P.chest[0] * w; if (P.head) { g.nx += P.head[0] * w; g.ny += P.head[1] * w; g.nz += P.head[2] * w; } };
   CK.blendPose = pose;
   const hold = (t, a, b) => smooth(0, a, t) * (1 - smooth(1 - b, 1, t));
   CK.ACTS = {

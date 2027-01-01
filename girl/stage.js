@@ -36,6 +36,8 @@
   // 장갑 팔 부분: x0(팔꿈치 쪽)에서 손목까지
   CK.gloveArm = (G, s, o) => { CK.armLoft(G, s, { x0: o.x0, x1: .528, off: o.off || .0028, col: o.col, nt: 22 }); if (o.band) CK.armLoft(G, s, { x0: o.x0 - .003, x1: o.x0 + (o.bandW || .016), r: t => CK.armR(Math.max(0, (o.x0 - .098) / .422)) + (o.off || .0028) + .0030 + (t < .06 || t > .94 ? -.004 : 0), col: o.band, nt: 6 }); };
   // 손 전체를 장갑색으로 (fingerless면 손가락 앞은 살)
+  // 장갑 손목 단: 살과 장갑 색이 톱니처럼 만나는 곳을 덮음
+  CK.gloveCuff = (G, s, col, band) => { CK.armLoft(G, s, { x0: .472, x1: .532, off: .0026, col: t => t < .24 ? band || col : col, nt: 14, ns: 20 }); };
   CK.handColor = (person, body, s, col, fingerless) => { const P = body.g.attributes.position, A = body.g.attributes.aux, C = body.g.attributes.color, r = person.rig.rest, S = s > 0 ? 'L' : 'R', k0 = r[S + '_Middle2'] || r[S + '_Middle1'], k1 = r[S + '_Middle1'], th = r[S + '_Thumb2'], wr = r[S + '_Hand'], c = CK.hex(col), lim = fingerless ? Math.abs(k1[0]) + (Math.abs(k0[0]) - Math.abs(k1[0])) * .55 : 9; for (let i = 0; i < body.n; i++) { const x = P.getX(i) * s; if (x < Math.abs(wr[0]) - .06 || P.getY(i) < 1) continue; if (x > lim) continue; if (fingerless && th && P.getZ(i) > th[2] - .002 && x > Math.abs(th[0]) - .004) continue; A.setZ(i, 1); C.setXYZ(i, c[0], c[1], c[2]); } A.needsUpdate = C.needsUpdate = true; };
   // 어깨에서 흘러내린 재킷: 등을 감싸는 판 + 팔 중간부터 시작하는 넉넉한 소매
   CK.slungJacket = (G, o) => { CK.jacket(G, { y0: o.y0, y1: o.y1, ease: o.ease || .020, flare: o.flare || .006, open: () => .098, gap: o.gap || .55, col: o.col, lining: o.lining }); };
