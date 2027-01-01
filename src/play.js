@@ -19,13 +19,16 @@ TD_PART(function (root) {
   class Play {
     constructor(core, o) { this.core = core; this.x = core.x; this.o = Object.assign({ feel: true }, o); this.r = TD.rng(this.o.seed || 1); this.trust = this.o.trust || new Trust(); this.runs = []; this.best = 0; this.nerves = 0.2; }
     open(map, seed) {
-      this.map = map; this.baseT = map.traps.length; this.baseI = map.items.length; this.far = TD.distances(map); this.core.setMap(map); this.x.castOpen(seed >>> 0, -1); this.runs = []; this.kills = {}; this.gone = {}; this.hurts = {}; this.names = {}; this.nNames = {}; this.rumors = []; this.best = 0; this.seenGoal = 0; this.vm = 0; this.vs = 0.3; this.cleared = 0;
+      this.map = map; this.baseT = map.traps.length; this.baseI = map.items.length; this.far = TD.distances(map); this.core.setMap(map); this.x.castOpen(seed >>> 0, -1); this.runs = []; this.kills = {}; this.gone = {}; this.hurts = {}; this.names = {}; this.nNames = {}; this.rumors = []; this.best = 0; this.seenGoal = 0; this.tornAt = this.torn = 0; this.vm = 0; this.vs = 0.3; this.cleared = 0;
       this.begin(true);
     }
     begin(first) {
       if (!first) this.x.castBegin(); this.map.traps.length = this.baseT; this.map.items.length = this.baseI; this.gifted = {};
       this.s = this.core.snap(0, this.map); this.v = this.x.castValue(); this.hist = [this.v]; this.nerves = 0.25; this.tip = null; this.last = {}; this.trail = [this.s.pos]; this.said = {}; this.yours = {}; this.probs = null; this.hope = this.v; this.went = 0; this.dark = 0; this.woke = 0; this.lastWay = undefined; this.damage = 0; this.passed = {}; this.near = {};
     }
+    // 굶어서 세 번 연속 지면 수첩을 찢고 길과 함정을 처음부터 다시 적음. 뇌와 믿기로 한 제보는 남음. 까닭과 잰 값은 docs/learning.md
+    get starved() { const q = this.runs.slice(this.tornAt).slice(-3); return q.length === 3 && q.every(r => r.over === 3); }
+    tear(seed) { this.x.castOpen(seed >>> 0, -1); this.tornAt = this.runs.length; this.torn++; for (const r of this.rumors) if (r.on) this.x.castRumor(r.p, 1); this.begin(true); }
     name(i) { // 사건에 연루된 함정만 이름을 얻음
       if (this.names[i]) return this.names[i]; const e = this.map.traps[i].eff, k = this.nNames[e] = (this.nNames[e] || 0) + 1; return this.names[i] = SUR[(k * 1 - 1 + e * 3) % SUR.length] + GIVEN[e];
     }

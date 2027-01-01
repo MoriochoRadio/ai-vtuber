@@ -10,7 +10,7 @@
   const load = () => { try { mem = Object.assign(fresh(), JSON.parse(root.localStorage.getItem(KEY) || '{}')); } catch (e) { mem = fresh(); } mem.you = Object.assign(TD.freshViewer(), mem.you); };
   const save = () => { if (show && show.log.length) { mem.said = mem.said.concat(show.log.splice(0).map(l => l.id)).slice(-160); } if (S.trust) mem.you.trust = S.trust.d; try { root.localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 저장을 막은 브라우저 */ } };
 
-  const S = { state: 'title', vt: 0, speed: 1, token: 0, playing: false, moments: [], shots: [], mugs: {}, view: null };
+  const S = { state: 'title', vt: 0, next: 0, speed: 1, token: 0, playing: false, moments: [], shots: [], mugs: {}, view: null };
   let core, board, girl, voice, chat, show, play, worker, jobs = {}, jobN = 0;
   load();
 
@@ -37,11 +37,29 @@
   const sub = $('sub'), subT = sub.firstElementChild;
   function speak(b, cur) {
     sub.dataset.face = b.face; subT.textContent = b.text; sub.classList.remove('pop'); void sub.offsetWidth; sub.classList.add('pop'); voice.speak(b.text, b.face); girl.set(b.face, 'say'); girl.speak(b.text);
-    const base = cur.key.split('.')[0]; girl.toViewer = /open|goal0|verdict|laugh|tip|tipEnd|tipGive|prank|gift|cheer|told|hello|huh|broke|after|end/.test(base) ? 1 : /die|clear/.test(base) ? .7 : base === 'start' ? .5 : .12; girl.zoomTo = /scream|rage|cry|joy|ouch/.test(b.face) ? .75 : /shy|blank|sulk/.test(b.face) ? .4 : 0;
+    const base = cur.key.split('.')[0]; girl.toViewer = /open|touch|goal0|verdict|laugh|tip|tipEnd|tipGive|prank|gift|cheer|told|hello|huh|broke|after|end/.test(base) ? 1 : /die|clear|tear/.test(base) ? .7 : base === 'start' ? .5 : .12; girl.zoomTo = /scream|rage|cry|joy|ouch|sparkle|fluster/.test(b.face) ? .75 : /shy|blank|sulk|melt|touched|plead|jito/.test(b.face) ? .4 : 0;
     // 명장면의 한마디: 말줄임이 아닌 말 가운데 얼굴이 가장 센 것
-    if (S.mark && S.mark.key === cur.key && /[가-힣]{2}/.test(b.text)) { const w = ({ scream: 5, joy: 5, rage: 5, cry: 4, sulk: 3, shy: 3, ouch: 4, shock: 2, nervous: 2 }[b.face] || 1) + Math.min(b.text.length, 16) / 20; if (w > (S.mark.w || 0)) { S.mark.w = w; S.mark.quote = b.text; S.shots = S.shots.filter(q => q.m !== S.mark); S.shots.push({ at: girl.t + .3, m: S.mark, face: b.face }); } }
+    if (S.mark && S.mark.key === cur.key && /[가-힣]{2}/.test(b.text)) { const w = ({ scream: 5, joy: 5, rage: 5, cry: 4, sulk: 3, shy: 3, ouch: 4, shock: 2, nervous: 2, sparkle: 4, fluster: 4, melt: 3, touched: 3, plead: 3, dazed: 3 }[b.face] || 1) + Math.min(b.text.length, 16) / 20; if (w > (S.mark.w || 0)) { S.mark.w = w; S.mark.quote = b.text; S.shots = S.shots.filter(q => q.m !== S.mark); S.shots.push({ at: girl.t + .3, m: S.mark, face: b.face }); } }
   }
   function hush() { voice.hush(); girl.hush(); if (S.state === 'live') { girl.toViewer = 0; girl.zoomTo = 0; } }
+
+  // --- 손길: 머리를 쓰다듬거나 볼을 찌르면 반응함. 게임과 학습은 건드리지 않음 ---
+  const hand = { pat: 0, poke: 0, call: 0, at: -1e9, said: -1e9, hold: null }, bub = $('bub'); let lobby;
+  function touched(h) {
+    if (S.state === 'end') return; if (S.vt - hand.at > 20000) hand.pat = hand.poke = hand.call = 0; hand.at = S.vt; const n = ++hand[h.k], who = S.state === 'title' ? lobby : show; girl.touch(h.k, { side: h.side, cross: n >= 3 });
+    if (who) { if (who === show) show.flash(h.k === 'pat' ? 'melt' : h.k === 'poke' ? (n >= 3 ? 'sulk' : 'shock') : 'smile', 1300); if (S.vt - hand.said > 2600 && who.say('touch.' + h.k, { type: 'touch', on: [n >= 3 ? 'touch3' : '', n >= 6 ? 'touch6' : '', S.playing ? 'busy' : ''].filter(Boolean) })) hand.said = S.vt; }
+  }
+  function handle() {
+    const cam = $('cam'), at = e => { const b = cam.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, drop = () => { hand.hold = null; };
+    cam.addEventListener('pointerdown', e => { if (e.button) return; const h = girl.touchAt(...at(e)); if (h) { hand.hold = h.k; touched(h); } });
+    cam.addEventListener('pointermove', e => { const [x, y] = at(e), h = girl.touchAt(x, y); girl.ptr = e.pointerType === 'touch' ? null : [clamp(x / girl.w * 2 - 1, -1, 1), clamp(y / girl.h * 2 - 1, -1, 1)]; cam.style.cursor = h ? h.k === 'call' ? 'pointer' : 'grab' : ''; if (hand.hold === 'pat' && h && h.k === 'pat') girl.stroke(); });
+    cam.addEventListener('pointerleave', () => { girl.ptr = null; drop(); }); for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, drop);
+  }
+  // 첫 화면의 말풍선
+  function whisper(b) { bub.textContent = b.text; bub.hidden = false; voice.speak(b.text, b.face); girl.set(b.face, 'say'); girl.speak(b.text); girl.loungeAt = girl.t + b.ms / 1000 + 2.5; }
+  // 사건이 나면 말보다 몸이 먼저
+  const BODY = { take: ['hop', 'guts'], eat: ['wiggle', 'nuzzle'], drink: ['wiggle', 'bounce'], door: ['guts', 'clap'], escape: ['sigh', 'guts'], goal: ['bounce', 'lean'], record: ['guts', 'wiggle'], pass: ['guts', 'hairfix'], hope: ['wiggle', 'lean'], dark: ['shiver', 'jolt'], dread: ['shiver', 'lean'], spot: ['lean', 'peek'], wander: ['wonder', 'tilt'], hungry: ['sigh', 'beg'], starve: ['beg', 'sigh'], near: ['lean', 'shiver'] };
+  function react(e) { const L = e.gift ? ['wiggle', 'clap'] : BODY[e.type]; if (L && Math.random() < .6) girl.react(L[Math.random() * L.length | 0]); }
 
   // --- 벽의 사진 ---
   const SPOT = [[7, 13, -4], [71, 12, 5], [6, 33, 3], [73, 32, -3], [8, 53, -5], [71, 52, 4]];
@@ -87,18 +105,23 @@
 
   // --- 방송 한 편 ---
   async function stream(id) {
-    const token = ++S.token; waits.length = 0; const map = caseOf(id), seed = rnd(); S.id = id; doc.body.dataset.state = 'live'; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; S.mindwin = 0; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${map.name}. ${map.tip}`;
-    gauges(); mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); play.redo = !!mem.done[id]; girl.lounge = false; chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
+    const token = ++S.token; waits.length = 0; const map = caseOf(id), seed = rnd(); S.id = id; doc.body.dataset.state = 'live'; bub.hidden = true; S.state = 'talk'; S.playing = false; S.moments = []; S.mark = null; S.view = null; S.mindwin = 0; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; clearWall(); log.textContent = ''; $('end').hidden = true; $('slip').hidden = $('study').hidden = $('pick').hidden = $('party').hidden = true; $('case').textContent = `오늘의 사건: ${map.name}. ${map.tip}`;
+    gauges(); mem.you.visits++; S.trust = new TD.Trust(mem.you.trust); S.start = Object.assign({}, mem.you); play = new TD.Play(core, { seed, trust: S.trust }); play.redo = !!mem.done[id]; girl.lounge = false; chat = new TD.Chat({ seed: rnd(), post: m => post(m) }); show = new TD.Show({ play, seed: rnd(), you: mem.you, said: mem.said, speak, cut: hush, hush, react, jolt: k => { if (!calm) girl.jolt(k); } }); chat.now = show.now = S.vt; chat.next = S.vt + 1500; board.setMap(map); fit(); S.ready = false;
     show.tick(S.vt); show.say('open'); chat.burst('open', 5, facts(), 500);
     const w = await ask({ do: 'open', map, w: mem.brain ? brainOf() : null, seed }); if (token !== S.token) return; core.setMap(map); core.brain(-1).set(w.w); play.open(map, seed); S.view = { snap: play.s, k: 1, face: 1 }; S.ready = true; gauges(); await quiet(); show.say('goal0'); await quiet();
     let win = false;
     const t00 = S.vt; for (let n = 1; n <= LAST && !(n > 10 && S.vt - t00 > 480000); n++) { // 너무 길어지면 미결로 넘김
-      if (n > 1) { play.begin(); S.view = { snap: play.s, k: 1, face: 1 }; } const last = play.runs[play.runs.length - 1]; S.state = 'live'; S.playing = true; show.say('start', { type: 'start', name: last && last.over < 3 ? last.name : '', k: last ? last.again : 0 }); chat.burst('start', 1, facts()); mem.points += 15; S.next = S.vt + 500; S.hold = 0; gauges(); girl.toViewer = .3; await until(() => !S.playing);
+      if (n > 1) { if (play.starved) await tear(n); else play.begin(); S.view = { snap: play.s, k: 1, face: 1 }; } const last = play.runs[play.runs.length - 1]; S.state = 'live'; S.playing = true; show.say('start', { type: 'start', name: last && last.over < 3 ? last.name : '', k: last ? last.again : 0 }); chat.burst('start', 1, facts()); mem.points += 15; S.next = S.vt + 500; S.hold = 0; gauges(); girl.toViewer = .3; await until(() => !S.playing);
       const r = play.runs[play.runs.length - 1]; mem.runs++; if (r.over === 5) { win = true; break; }
       const study = ask({ do: 'study', n: 3, ms: 2600 }); await nap(500); await quiet(); await slip(r); const d = await study; if (token !== S.token) return; core.brain(-1).set(d.w); mem.brain = TD.pack(d.w); show.day.prac += d.runs; show.day.pwin += d.wins; mem.prac += d.runs; mem.you.prac += d.runs;
       $('slip').hidden = true; $('study').hidden = false; S.think = true; const t0 = S.vt; await until(() => { const q = clamp((S.vt - t0) / 1100, 0, 1); $('studyN').textContent = Math.round(d.runs * q).toLocaleString('ko-KR'); $('studyW').textContent = Math.round(d.wins * q); board.opt.heat = true; board.opt.fell = d.fell.map(v => v * q); board.opt.pots = false; return q >= 1; }); if (show.r() < (d.wins && !S.mindwin ? .9 : .3)) { show.say('study', { type: 'study', it2: d.runs, mw: d.wins, on: d.wins ? ['mindwin'] : [] }); if (d.wins) S.mindwin = 1; await quiet(); } else await nap(450); $('study').hidden = true; S.think = false; board.opt.heat = false; board.opt.fell = null; board.opt.pots = true; save();
     }
-    S.state = 'talk'; await quiet(); if (win) { mem.points += 150; const b = mem.done[id]; mem.done[id] = { n: b ? Math.min(b.n, play.runs.length) : play.runs.length, wins: (b ? b.wins : 0) + 1 }; show.say('after.clear'); await quiet(); } save(); show.say(win ? 'end.win' : 'end.lose', { type: 'end' }); chat.burst('end', 6, facts(), 350); girl.set('smile'); await quiet(); await nap(700); finish(win);
+    S.state = 'talk'; await quiet(); if (win) { mem.points += 150; const b = mem.done[id]; mem.done[id] = { n: b ? Math.min(b.n, play.runs.length) : play.runs.length, wins: (b ? b.wins : 0) + 1 }; show.say('after.clear', { type: 'end' }); await quiet(); } save(); show.say(win ? 'end.win' : 'end.lose', { type: 'end' }); chat.burst('end', 6, facts(), 350); girl.set('smile'); await quiet(); await nap(700); finish(win);
+  }
+  // 굶어서 세 번 연속 지면 수첩을 탓하며 찢음. 지도가 다시 깜깜해짐
+  async function tear(n) {
+    play.tear(rnd()); S.view = { snap: play.s, k: 1, face: 1 }; S.mark = { key: 'tear', score: 12, label: `${n}번째 시도 직전, 수첩을 찢음`, n }; S.moments.push(S.mark); gauges();
+    if (!calm) girl.jolt(.8); show.say('tear', { type: 'tear', on: play.rumors.some(r => r.on) ? ['tipped'] : [] }); chat.burst('tear', 3, facts()); sys('백대영이 수첩을 찢었어요. 이 던전의 길과 함정을 처음부터 다시 적어요.'); await quiet();
   }
   // 접수증: 원인, 본인 주장, 조사 결과, 도장
   async function slip(r) {
@@ -144,8 +167,10 @@
       if (S.playing && S.vt >= S.next && S.vt >= (S.hold || 0)) { S.gap = pace(); S.next = S.vt + S.gap; if (step()) over(); }
       if (!show.talking || show.reflex) girl.set(show.face, show.reflex && S.vt < show.reflex.till ? 'flash' : show.busy ? '' : 'calm');
     }
+    if (S.state === 'title' && lobby) { lobby.tick(S.vt); if (!lobby.busy) { if (S.vt > lobby.quiet + 1400) bub.hidden = true; if (girl.ready && S.vt > lobby.next) { lobby.next = S.vt + 15000 + Math.random() * 9000; lobby.say('title'); } } }
     for (let i = waits.length - 1; i >= 0; i--) { const w = waits[i]; if (w.token !== S.token) waits.splice(i, 1); else if (w.f()) { waits.splice(i, 1); w.ok(); } }
     if (S.view && live) { const v = S.view; if (v.snap.over && S.deadAt !== undefined && !S.playing) { v.k = 1; v.dead = Math.max(.02, clamp((S.vt - S.deadAt) / (v.won ? 1600 : 800), 0, 1)); } else { v.dead = 0; v.k = clamp(1 - (S.next - S.vt) / (S.gap || 145), 0, 1); } board.draw(v, now / 1000); }
+    const on = S.playing && play.s, far = on ? play.far[play.s.pos] : -1; girl.body.tense = on ? clamp((play.nerves - .35) * 1.6, 0, 1) : 0; girl.body.glad = show && live && show.face.match(/joy|sparkle|giggle/) ? 1 : on && far >= 0 && far <= 8 ? .6 : S.state === 'title' ? .25 : 0; girl.body.tired = live && play ? clamp(play.runs.length / 16 + (on && play.s.food < 30 ? .35 : 0), 0, 1) : 0; // 긴장, 신남, 지침이 몸에 밴다
     girl.playing = S.playing; girl.rate = S.speed; girl.tick(dt / 1000 / (S.speed > 1 ? 1.35 : 1));
     for (let i = S.shots.length - 1; i >= 0; i--) if (girl.t >= S.shots[i].at && (girl.face === S.shots[i].face || girl.t > S.shots[i].at + .6)) { const s = S.shots.splice(i, 1)[0]; s.m.img = snap(); s.m.face = s.face; const has = S.moments.filter(m => m.img); if (has.length > 12) has.sort((a, b) => a.score - b.score)[0].img = null; } // 오래 봐도 사진은 열두 장까지만
     if (girl.ready && !girl.still && S.state !== 'title') { slow.sum += raw; if (++slow.n === 90) { if (slow.sum / 90 > 30 && girl.cap > .8) { girl.cap = Math.max(.8, girl.cap - .4); girl.fit(); } slow.n = slow.sum = 0; } }
@@ -159,11 +184,11 @@
     $('myNick').value = mem.you.nick === '익명' ? '' : mem.you.nick; $('record').textContent = mem.runs ? `지금까지 ${mem.runs}번 들어가서 국자 ${mem.you.wins}개를 찾았어요. 배운 것은 다음 방송으로 이어져요.` : '백대영의 뇌는 지금 완전히 백지예요. 첫 방송을 켜면 거기서부터 배워요.';
   }
   function home() { S.token++; waits.length = 0; S.playing = false; S.state = 'title'; doc.body.dataset.state = 'title'; $('end').hidden = $('party').hidden = true; if (voice) voice.hush(); girl.hush(); clearWall(); titles(); poseTitle(); save(); requestAnimationFrame(fit); }
-  function poseTitle() { girl.toViewer = 1; girl.zoomTo = 0; girl.set('smile', 'calm'); girl.playing = false; girl.lounge = true; }
+  function poseTitle() { girl.toViewer = 1; girl.zoomTo = 0; girl.set('smile', 'calm'); girl.playing = false; girl.lounge = true; bub.hidden = true; lobby = new TD.Show({ play: null, seed: rnd(), you: mem.you, speak: whisper, hush: () => { voice.hush(); girl.hush(); } }); lobby.now = S.vt; lobby.next = S.vt + 3500; }
 
   // --- 켜기 ---
   function boot() {
-    voice = new TD.Voice(); girl = new TD.Girl($('girl'), $('marks')); girl.cap = 2; board = new TD.Board($('board')); board.opt.pots = true; core = new TD.Core(); hire(); titles();
+    voice = new TD.Voice(); girl = new TD.Girl($('girl'), $('marks')); girl.cap = 2; board = new TD.Board($('board')); board.opt.pots = true; handle(); core = new TD.Core(); hire(); titles();
     girl.open({}).catch(e => { root.console.error(e); return girl.fallback(); }).then(() => { fit(); if (S.state === 'title') poseTitle(); }).catch(e => { root.console.error(e); });
     $('start').addEventListener('submit', e => { e.preventDefault(); mem.you.nick = $('myNick').value.trim() || '익명'; const c = $('cases').querySelector('input:checked'); stream(c ? c.value : 'first'); root.scrollTo(0, 0); });
     $('home').onclick = $('toTitle').onclick = home; $('next').onclick = () => stream(S.nextId); $('again').onclick = () => stream(S.id); $('save').onclick = () => { const a = doc.createElement('a'); a.download = `사고경위서-${S.reportData.map}.png`; a.href = $('report').toDataURL('image/png'); a.click(); };
