@@ -56,6 +56,7 @@ Choose a nickname and today's case, then start the stream. Baek Daeyoung dies, p
 | **Someone giving advice** | Click the dungeon floor to point out a trap or a path. Typing "left", "trap" or "go for it" in Korean in the chat also works |
 | **Someone playing pranks** | Spend fake points to put out the lamp, plant a trap, wake Muki (the monster) or drop a snack |
 | **Someone patting her** | Pat her head or poke her cheek and she reacts to match her mood. It does not change the run |
+| **Someone who wants to get closer** | On the title screen, **곁에 있기** (Stay close) lets you hold eye contact, high-five and play rock-paper-scissors with Daeyoung, give gifts and pick outfits. Names and lines change as you grow closer; her learning and the runs do not |
 
 ## 3. How I built it
 
@@ -95,7 +96,7 @@ flowchart LR
 | Tries&nbsp;to&nbsp;first&nbsp;clear | Median when a blank brain repeats a single dungeon: First Pot **6** · Shortcut Temptation **7** · Jelly Alley **9** · Rhythm Mill **11** · Dark Kitchen **14** · Hungry Granary **mostly failed within 30** (2026-12-31, measured in Node with the same code) |
 | What&nbsp;practice&nbsp;adds | With only the notebook and no practice, First Pot is not cleared even in 60 tries |
 | Effect&nbsp;of&nbsp;advice | Always pointing toward the ladle cuts the first clear from 5 tries to 3 – 4 in First Pot and from 6 to 4 – 6 in Jelly Alley (median over 6 random starts). Pointing out traps alone barely changes the number of tries |
-| Automated&nbsp;tests | **12 play tests pass**, and so do the **6 tests that open the whole page** (`node --test`, Node 24, 2027-01-01) |
+| Automated&nbsp;tests | **12 play tests pass**, and so do the **9 tests of the closeness panel's counting and lines** and the **7 tests that open the whole page** (`node --test`, Node 24, 2027-01-01) |
 
 > [!WARNING]
 > **Limits** — There is no record of how many random starts the first-clear table used, and the measuring script is not in the repository. The same dungeon gives different values for different random starts, so the baselines in the advice test are one to three tries lower than the table. Of the eight hand-drawn dungeons, "Free Feast" and "Three Doors" are not in the table. The browser used for this cleanup cannot run 3D, so how smoothly it moves was not seen, and sound and real phones were not checked either.
@@ -114,14 +115,15 @@ After the first version, the commit history is largely about fixing repeated lin
 | [`src/play.js`](src/play.js) | Turns each step into events; advice trust; pranks |
 | [`src/show.js`](src/show.js) · [`src/lines.js`](src/lines.js) | Staging and dialogue that turn events into faces and lines |
 | [`src/practice.js`](src/practice.js) | Practice that runs behind the screen |
-| [`girl/`](girl) | Baek Daeyoung's 3D model, faces and gestures. Pictures in `girl/still` are used where 3D cannot run |
+| [`src/bond.js`](src/bond.js) · [`src/bond-lines.js`](src/bond-lines.js) | The closeness panel: affection, gifts, wardrobe and its lines, saved apart from her brain |
+| [`girl/`](girl) | Baek Daeyoung's 3D model, faces, gestures, outfits and accessories. Pictures in `girl/still` are used where 3D cannot run |
 
 ```bash
 git clone https://github.com/MoriochoRadio/ai-vtuber.git
 cd ai-vtuber
 start index.html                    # Windows. Use open on macOS, xdg-open on Linux
-npm test                            # 12 play tests, nothing to install
-npm install && npm run test:page    # 6 tests that open the whole page
+npm test                            # 12 play tests and 9 closeness tests, nothing to install
+npm install && npm run test:page    # 7 tests that open the whole page
 npm run build                       # recompile the C code to WebAssembly (needs clang and lld)
 ```
 

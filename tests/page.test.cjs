@@ -18,4 +18,12 @@ test('머리를 쓰다듬고 볼을 찌르면 반응하고, 판은 그대로', a
   // 판이 끝나면 말한 기록을 저장하며 비우므로, 누를 때마다 확인
   let heard = false; for (let i = 0; i < 12; i++) { hit(i % 2 ? .2 : 0, i % 2 ? .2 : -.5); await p.run(2800); const w = p.app.show; heard = heard || w.log.some(l => /^touch/.test(l.key)) || !!w.cur && /^touch/.test(w.cur.key); } assert.ok(heard); assert.deepEqual(p.errors, []); p.close();
 });
+test('곁에 있기: 같이 놀아도 배운 것과 신뢰도는 그대로, 방송 중에는 숨음', async () => {
+  const p = open(); await p.wait(300); await p.run(400); const d = p.w.document, b = (k, v) => [...d.querySelectorAll('.bd button')].find(x => x.dataset.bd === k && (v == null || x.dataset.v === v)), hit = async (k, v) => { const x = b(k, v); assert.ok(x && !x.disabled, k + ' ' + v); x.click(); await p.run(k === 'do' ? 1500 : 4000); };
+  const mem = JSON.stringify(p.app.mem), knob = d.querySelector('.bd-knob'), pts = () => JSON.parse(p.w.localStorage.getItem('mugwasil.bond')).who.daeyoung.pts;
+  knob.click(); await p.run(3000); assert.match(d.querySelector('.bd-line').textContent, /[가-힣]/); assert.equal(d.body.dataset.bond, '');
+  await hit('do', 'talk'); await p.run(3000); await hit('do', 'high'); await hit('hit'); await p.run(5000); await hit('do', 'rps'); await hit('hand', '1'); await p.run(5000); if (b('quit')) await hit('quit'); await p.run(3000);
+  const was = pts(); assert.ok(was > 3); await hit('tab', 'gift'); await hit('tab', 'wear'); await hit('close'); /* 이 시험은 girl/을 읽지 않으므로 선물과 옷은 bond.test.cjs에서 봄 */ assert.equal(d.body.dataset.bond, undefined); assert.equal(JSON.stringify(p.app.mem), mem);
+  start(p, 'first'); assert.ok(await p.run(60000, () => p.app.S.playing)); assert.equal(knob.hidden, true); assert.deepEqual(p.errors, []); p.close();
+});
 test.after(() => setTimeout(() => process.exit(), 200).unref());

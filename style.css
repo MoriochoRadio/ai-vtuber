@@ -126,6 +126,12 @@ body:not([data-state=title]) .title { display: none; }
 .end .sheet { display: flex; gap: 24px; align-items: center; max-width: 100%; } .end canvas { height: min(88vh, 960px); width: auto; max-width: 100%; aspect-ratio: 3 / 4; background: var(--paper); box-shadow: 9px 10px 0 -1px var(--pink), 18px 20px 0 -2px var(--blue); } .ends { display: flex; flex-direction: column; gap: 9px; }
 dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; width: calc(100% - 32px); background: var(--paper); color: var(--ink); margin: auto; } dialog::backdrop { background: rgba(31, 40, 60, .6); } dialog h2 { font: 400 26px/1.2 var(--big); } dialog ul { padding: 0; list-style: none; margin: 12px 0 18px; display: grid; gap: 11px; } dialog .ends { flex-direction: row; justify-content: space-between; } dialog #wipe { background: none; font-weight: 400; text-decoration: underline; }
 
+/* 곁에 있기: 틀은 bond.css */
+:root { --bd-bg: var(--paper); --bd-key: var(--blue); --bd-on: var(--ink); --bd-hot: var(--stamp); --bd-hot-d: #8f232a; --bd-soft: var(--ink-2); --bd-head: var(--big); --bd-say: 700 1.15rem/1.5 'Gothic A1', sans-serif; --bd-paper: var(--pink); --bd-shadow: 9px 10px 0 -1px var(--pink), 18px 20px 0 -2px var(--blue); }
+.bd-knob { top: auto; right: 24px; bottom: 24px; border-radius: 4px; box-shadow: 4px 5px 0 -1px var(--pink); } .bd-pop { top: auto; right: 24px; bottom: 82px; border-radius: 4px; box-shadow: none; }
+.bd { right: auto; left: 5vw; top: 50%; bottom: auto; transform: translateY(-50%); width: min(470px, 42vw); max-height: calc(100dvh - 60px); border-radius: 0; padding: 22px 26px 24px; } .bd button, .bd-line, .bd-you input { border-radius: 4px; }
+body[data-bond] .title .sheet, body[data-bond] .tools { visibility: hidden; }
+
 @media (min-width: 921px) and (max-height: 900px) { .title { padding-bottom: 2vh; } .title .sheet { padding: 22px 30px 18px; } .title h1 { font-size: clamp(42px, 4.6vw, 62px); } .title form { margin-top: 13px; } .title #myNick { margin-bottom: 11px; padding: 7px 12px; } .cases { margin-bottom: 13px; gap: 5px; } .cases label { padding: 6px 11px; } .title .go { padding: 12px; } }
 @media (min-width: 921px) and (max-height: 760px) { main { padding-top: 10px; gap: 10px; } .sub { min-height: 74px; font-size: 27px; } .air { max-width: calc((100vh - 270px) * 2.33); justify-self: center; width: 100%; } .title .sheet { padding: 20px 28px 18px; } .title form { margin-top: 12px; } }
 @media (max-width: 1180px) and (min-width: 921px) { main { grid-template-columns: minmax(0, 1fr) 240px; } .hud .bag, .hud .oil { display: none; } .desk { grid-template-columns: 1fr 1fr; } .pranks { grid-column: 1 / 3; } #react { justify-content: flex-start; grid-column: 1 / 3; } .hint { grid-column: 1 / 3; text-align: left; } .sub { font-size: 27px; } }
@@ -142,6 +148,8 @@ dialog { border: 0; border-radius: 6px; padding: 26px 28px; max-width: 520px; wi
   .party .stamp { left: 50%; top: 62%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-width: 9px; font-size: 42px; }
   .study small { float: none; display: block; }
   .slip { padding: 13px 16px; top: 52%; width: 92%; } .slip dl { font-size: 13.5px; } .slip dt, .slip dd { padding: 4px 0; } .slip h2 { font-size: 18px; } .stamp { width: 86px; height: 86px; font-size: 18px; border-width: 4px; }
+  .bd-knob { right: 14px; bottom: auto; top: calc(36svh - 64px); min-height: 44px; } .bd-pop { right: 14px; bottom: auto; top: calc(36svh - 122px); }
+  .bd { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; height: 52dvh; max-height: none; padding: 12px 14px 16px; box-shadow: 0 -4px 0 var(--pink); } body[data-bond] { overflow: hidden; }
   .bub { left: 3%; top: 4%; max-width: 40%; padding: 7px 10px 8px; font-size: 13.5px; }
   body[data-state=title] .cam { inset: 44px 0 auto; height: 44svh; } body[data-state=title] .wall { height: 60svh; } body[data-state=title] .air { inset: 0 0 auto; height: 60svh; } body[data-state=title] .wall .frame { inset: 50px 5% auto; height: 60%; } body[data-state=title] { background: var(--wall); }
   .title { padding: calc(36svh - 10px) 14px 26px; display: block; } .title .sheet { width: auto; padding: 20px 20px 18px; box-shadow: 5px 6px 0 -1px var(--pink), 10px 12px 0 -2px var(--blue); } .title h1 { font-size: 44px; } .title .lead { font-size: 16px; margin: 9px 0 5px; }

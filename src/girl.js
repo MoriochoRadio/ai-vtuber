@@ -20,9 +20,13 @@
       o = o || {}; let gl = null; if (!o.still && root.THREE && root.CK) { try { gl = o.gl || this.c.getContext('webgl2', { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true }); } catch (e) { gl = null; } }
       if (!gl) return this.openStill(o);
       const CK = root.CK, THREE = root.THREE; this.extend(CK); await CK.load(o.loader); const r = this.r = new THREE.WebGLRenderer({ canvas: this.c, context: gl, antialias: true, alpha: true, stencil: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(0x000000, 0); if (this.c.replaceWith) this.c.addEventListener('webglcontextlost', () => setTimeout(() => { if (this.r && gl.isContextLost()) this.fallback(); }, 5000));
-      const P = this.P = new CK.Person(CK[o.spec || 'DAEYOUNG']), sc = this.sc = new THREE.Scene(); sc.add(P.group); this.mo = new CK.Motion(P); this.mo.body = this.body; this.cam = new THREE.PerspectiveCamera(24, 1, .05, 30); this.makePad(CK); CK.light.dir.value.set(-.45, .62, .75).normalize(); this.v3 = new THREE.Vector3(); this.mo.pose = 'pad'; this.mo.mood = 'd_smile'; for (let i = 0; i < 40; i++) this.mo.update(1 / 60); this.ready = true; this.fit(); return true;
+      const P = this.P = new CK.Person(o.look && CK.daeyoung ? CK.daeyoung(o.look) : CK[o.spec || 'DAEYOUNG']), sc = this.sc = new THREE.Scene(); sc.add(P.group); this.mo = new CK.Motion(P); this.mo.body = this.body; this.cam = new THREE.PerspectiveCamera(24, 1, .05, 30); this.makePad(CK); CK.light.dir.value.set(-.45, .62, .75).normalize(); this.v3 = new THREE.Vector3(); this.mo.pose = 'pad'; this.mo.mood = 'd_smile'; for (let i = 0; i < 40; i++) this.mo.update(1 / 60); this.ready = true; this.fit(); return true;
     }
     openStill(o) { this.imgs = {}; const L = o.loader || (u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; })); this.still = true; this.g3 = this.c.getContext('2d'); return Promise.all(STILL.map(async k => { this.imgs[k] = await L((o.base || 'girl/still/') + k + '.webp').catch(() => null); })).then(() => { this.ready = true; this.fit(); return false; }); }
+    // 옷 갈아입기: 몸을 새로 세우고 자세와 표정은 이어받음
+    redress(look) {
+      if (!this.mo) return; const CK = root.CK, old = this.P, was = this.mo, P = this.P = new CK.Person(CK.daeyoung(look)), m = this.mo = new CK.Motion(P); this.sc.remove(old.group); old.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.sc.add(P.group); m.body = this.body; this.pose(was.pose); m.mood = was.mood; if (was.look) m.look = was.look; for (let i = 0; i < 40; i++) m.update(1 / 60);
+    }
     extend(CK) {
       if (CK.POSES.pad) return; const mir = h => h.map(v => [-v[0], v[1], v[2]]), both = h => ({ L: h, R: mir(h) });
       CK.POSES.pad = Object.assign(both([[.082, 1.150, .285], [-.45, .45, .75], [-.85, .1, -.45], [1, -.9, -.2]]), { curlL: .62, curlR: .62, chest: [.05, 0, 0] });
@@ -67,7 +71,8 @@
     }
     // 쓰다듬기를 이어 가는 동안은 계속 기대고 있음
     stroke() { const a = this.mo && this.mo.act; if (a && a.name === 'nuzzle') { if (a.t > a.dur * .6) { a.t = a.dur * .3; this.mo.flash('melt', 2.2); } } else this.act('nuzzle', { ev: 1 }); if (this.markT > 1.1) { this.mark = 'heart'; this.markT = 0; this.markLife = 1.8; } this.loungeAt = this.t + 3; }
-    pose(name) { if (this.mo) this.mo.pose = name; }
+    // 옷에 따라 어색한 자세는 비슷한 다른 자세로
+    pose(name) { if (!this.mo) return; const L = root.CK.LOOKS && root.CK.LOOKS[this.P.spec && this.P.spec.look]; this.mo.pose = L && L.pose && L.pose[name] || name; }
     speak(text) { this.phones = TD.phones(text); this.pt = 0; }
     hush() { this.phones = null; }
     jolt(k) { this.shake = Math.max(this.shake, k); }
