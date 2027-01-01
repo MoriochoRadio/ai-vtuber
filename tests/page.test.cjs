@@ -15,6 +15,7 @@ test('머리를 쓰다듬고 볼을 찌르면 반응하고, 판은 그대로', a
   hit(0, -.5); await p.run(200); assert.equal(p.$('bub').hidden, false); assert.match(p.$('bub').textContent, /[가-힣]/); assert.doesNotMatch(p.$('bub').textContent, /[[\]{}/]/);
   start(p, 'first'); assert.equal(p.$('bub').hidden, true); assert.ok(await p.run(60000, () => p.app.S.playing && p.app.play.s.t > 3)); const before = JSON.stringify(Array.from(p.app.play.s.bag)) + p.app.play.s.hp + p.app.play.s.pos + p.app.play.nerves, pts = p.app.mem.points;
   hit(0, -.5); hit(.2, .2); hit(.2, .2); hit(.2, .2); hit(1.2, .9); assert.equal(JSON.stringify(Array.from(p.app.play.s.bag)) + p.app.play.s.hp + p.app.play.s.pos + p.app.play.nerves, before); assert.equal(p.app.mem.points, pts);
-  for (let i = 0; i < 12; i++) { hit(i % 2 ? .2 : 0, i % 2 ? .2 : -.5); await p.run(2800); } assert.ok(p.app.show.log.some(l => /^touch/.test(l.key))); assert.deepEqual(p.errors, []); p.close();
+  // 판이 끝나면 말한 기록을 저장하며 비우므로, 누를 때마다 확인
+  let heard = false; for (let i = 0; i < 12; i++) { hit(i % 2 ? .2 : 0, i % 2 ? .2 : -.5); await p.run(2800); const w = p.app.show; heard = heard || w.log.some(l => /^touch/.test(l.key)) || !!w.cur && /^touch/.test(w.cur.key); } assert.ok(heard); assert.deepEqual(p.errors, []); p.close();
 });
 test.after(() => setTimeout(() => process.exit(), 200).unref());
